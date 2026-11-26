@@ -722,3 +722,24 @@ test('an old Codex agent for pm itself is removed, a user file with that name st
     await access(join(dir, 'pm.toml'), constants.F_OK)
   })
 })
+
+test('a skill from another tool in the shared ~/.agents/skills folder survives an update, even with a common name', async () => {
+  const { cleanupRemovedSkills } = await import('../lib/installer.js')
+  await withHome(async home => {
+    const pm = join(home, '.headless', 'pm')
+    await mkdir(pm, { recursive: true })
+    await writeFile(join(pm, 'installed-skills.json'), JSON.stringify(['pm', 'analytics', 'strategy']))
+    const shared = join(home, '.agents', 'skills')
+    await mkdir(join(shared, 'analytics'), { recursive: true })
+    await writeFile(join(shared, 'analytics', 'SKILL.md'), '---\nname: analytics\n---\nVendor X analytics skill\n')
+    await mkdir(join(shared, 'strategy'), { recursive: true })
+    await writeFile(join(shared, 'strategy', 'SKILL.md'), OLD_SKILL_UNIVERSAL)
+    await quiet(async () => {
+      await installSkills(null, ['codex'])
+      await cleanupRemovedSkills()
+    })
+    const left = await readdir(shared)
+    assert.ok(left.includes('analytics'), 'another tool\'s skill must stay')
+    assert.ok(!left.includes('strategy'), 'an old copy of ours should still go')
+  })
+})
