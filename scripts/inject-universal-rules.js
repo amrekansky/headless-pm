@@ -61,9 +61,9 @@ const skills = readdirSync(skillsDir)
 let updated = 0, skipped = 0, errors = 0
 
 for (const skill of skills) {
-  const skillPath = join(skillsDir, skill, 'skill.md')
+  const skillPath = join(skillsDir, skill, 'SKILL.md')
   if (!existsSync(skillPath)) {
-    console.log(`SKIP    ${skill}/ — no skill.md`)
+    console.log(`SKIP    ${skill}/ — no SKILL.md`)
     continue
   }
   const result = injectRules(skillPath)
