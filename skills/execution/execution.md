@@ -1,3 +1,0 @@
-# execution
-
-[[Skills]] · [[Skills]] · [[Agents]]

@@ -59,7 +59,7 @@ program
     console.log('Installing Headless PM...\n')
 
     const detectedCLIs = await detectCLIs()
-    const cliLine = ['claude', 'gemini', 'codex']
+    const cliLine = ['claude', 'codex', 'antigravity']
       .map(c => `${c} ${detectedCLIs.includes(c) ? '✓' : '—'}`)
       .join('  ')
     console.log(`Detected CLIs: ${cliLine}\n`)
@@ -74,6 +74,7 @@ program
       }
       if (!opts.toolsOnly) {
         await installSkills(null, detectedCLIs)
+        await cleanupRemovedSkills(detectedCLIs)
         await installPrerequisiteSkills()
       }
       if (!opts.skillsOnly) {
@@ -107,10 +108,9 @@ program
 
     try {
       const skills = await readdir(skillsDir)
-      const pmSkills = skills.filter(s => s.startsWith('pm-') || s === 'pm' || s === 'cusdev')
-      if (pmSkills.length) {
-        console.log('\nInstalled pm skills (~/.claude/skills/):')
-        for (const s of pmSkills) console.log(`  /${s}`)
+      if (skills.includes('pm')) {
+        const playbooks = await readdir(join(skillsDir, 'pm', 'playbooks')).catch(() => [])
+        console.log(`\npm skill installed (~/.claude/skills/pm): ${playbooks.filter(f => !f.endsWith('.template.md')).length} playbooks`)
       }
     } catch { /* skills dir missing */ }
   })

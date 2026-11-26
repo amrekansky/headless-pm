@@ -1,13 +1,15 @@
 {
   "name": "headless-pm",
-  "version": "0.12.0",
-  "description": "100+ free PM skills, 8 domain subagents, and the /pm orchestrator — all free, no license key. Install in Claude chat or any terminal. Discovery, strategy, execution, GTM, analytics, stakeholder comms.",
+  "version": "0.13.0",
+  "description": "A product manager in your chat (Claude, Codex, Antigravity): ask for a roadmap, PRD, sprint, interview guide or any PM work. 90+ classic PM playbooks in one skill; learns new ones and adapts to you. Free.",
   "main": "lib/installer.js",
   "bin": {
     "headless-pm": "bin/cli.js"
   },
   "scripts": {
-    "test": "node --test tests/installer.test.js"
+    "test": "node --test tests/installer.test.js",
+    "index": "node scripts/build-index.js",
+    "build:web": "sh scripts/build-web-zip.sh"
   },
   "dependencies": {
     "@inquirer/checkbox": "^5.1.4",
@@ -34,11 +36,7 @@
   "files": [
     "bin/",
     "lib/",
-    "skills/**/*",
-    "!skills/*/*.md",
-    "skills/*/SKILL.md",
-    "skills/*/template.md",
-    "knowledge/",
+    "skills/pm/",
     "tools/free/",
     "README.md",
     "COWORK.md",

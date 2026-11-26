@@ -40,87 +40,71 @@ test('run.sh in free tools is executable', async () => {
   await access(runSh, constants.X_OK)
 })
 
-test('pm-release-lifecycle skill file exists', async () => {
-  const { fileURLToPath } = await import('node:url')
-  const { dirname } = await import('node:path')
-  const skillPath = join(dirname(fileURLToPath(import.meta.url)), '..', 'skills', 'pm-release-lifecycle', 'SKILL.md')
-  await access(skillPath, constants.F_OK)
+const repoPm = new URL('../skills/pm/', import.meta.url)
+const playbookNames = async () => (await readdir(new URL('playbooks/', repoPm)))
+  .filter(f => f.endsWith('.md') && !f.endsWith('.template.md'))
+  .map(f => f.replace(/\.md$/, ''))
+
+const corePlaybooks = ['pm-release-lifecycle', 'pm-discover', 'pm-define', 'pm-plan', 'pm-launch', 'pm-learn',
+  'pm-prd', 'pm-roadmap', 'pm-sprint-plan', 'cusdev', 'pm-status', 'market-sizing', 'dashboard',
+  'pm-incident-response', 'pm-nps-csat', 'pm-sla-slo', 'pm-customer-health', 'pm-pricing-changes',
+  'pm-sunset-deprecation', 'pm-feature-flags']
+
+test('core playbooks exist inside the pm skill', async () => {
+  const names = await playbookNames()
+  for (const n of corePlaybooks) assert.ok(names.includes(n), `missing playbook ${n}`)
 })
 
-test('pm-discover skill file exists', async () => {
-  const { fileURLToPath } = await import('node:url')
-  const { dirname } = await import('node:path')
-  const skillPath = join(dirname(fileURLToPath(import.meta.url)), '..', 'skills', 'pm-discover', 'SKILL.md')
-  await access(skillPath, constants.F_OK)
+test('skills/ holds a single entry point: pm', async () => {
+  const dirs = (await readdir(new URL('../skills/', import.meta.url), { withFileTypes: true }))
+    .filter(e => e.isDirectory()).map(e => e.name)
+  assert.deepEqual(dirs, ['pm'])
 })
 
-test('pm-define skill file exists', async () => {
-  const { fileURLToPath } = await import('node:url')
-  const { dirname } = await import('node:path')
-  const skillPath = join(dirname(fileURLToPath(import.meta.url)), '..', 'skills', 'pm-define', 'SKILL.md')
-  await access(skillPath, constants.F_OK)
+test('pm SKILL.md routes through the index, learns, and adapts', async () => {
+  const content = await readFile(new URL('SKILL.md', repoPm), 'utf8')
+  for (const s of ['INDEX.md', 'playbooks/dashboard.md', '~/.headless/pm/learned/', '~/.headless/pm/profile.md', 'Never turn a request']) {
+    assert.ok(content.includes(s), `SKILL.md should mention ${s}`)
+  }
+  const desc = content.match(/^description:\s*(.+)$/m)[1]
+  assert.ok(desc.length <= 1024, `description too long: ${desc.length}`)
 })
 
-test('pm-plan skill file exists', async () => {
-  const { fileURLToPath } = await import('node:url')
-  const { dirname } = await import('node:path')
-  const skillPath = join(dirname(fileURLToPath(import.meta.url)), '..', 'skills', 'pm-plan', 'SKILL.md')
-  await access(skillPath, constants.F_OK)
+test('INDEX.md is in sync with playbooks/', async () => {
+  const { buildIndex } = await import('../scripts/build-index.js')
+  const onDisk = await readFile(new URL('INDEX.md', repoPm), 'utf8')
+  assert.equal(onDisk, buildIndex(), 'run: npm run index')
 })
 
-test('pm-launch skill file exists', async () => {
-  const { fileURLToPath } = await import('node:url')
-  const { dirname } = await import('node:path')
-  const skillPath = join(dirname(fileURLToPath(import.meta.url)), '..', 'skills', 'pm-launch', 'SKILL.md')
-  await access(skillPath, constants.F_OK)
+test('every playbook has frontmatter with matching name and a description, no HTML comments in it', async () => {
+  const { parseFrontmatter } = await import('../lib/converters.js')
+  for (const name of await playbookNames()) {
+    const raw = await readFile(new URL(`playbooks/${name}.md`, repoPm), 'utf8')
+    assert.ok(raw.startsWith('---\n'), `${name}: frontmatter must be on line 1`)
+    const { meta } = parseFrontmatter(raw)
+    assert.equal(meta.name, name, `${name}: name mismatch`)
+    assert.ok(meta.description && meta.description.length > 20, `${name}: description missing`)
+    const fm = raw.match(/^---\n([\s\S]*?)\n---\n/)?.[1] ?? ''
+    assert.ok(!fm.includes('<!--'), `${name}: HTML comment inside frontmatter`)
+  }
 })
 
-
-test('pm-learn skill file exists', async () => {
-  const { fileURLToPath } = await import('node:url')
-  const { dirname } = await import('node:path')
-  const skillPath = join(dirname(fileURLToPath(import.meta.url)), '..', 'skills', 'pm-learn', 'SKILL.md')
-  await access(skillPath, constants.F_OK)
+test('playbooks point only at knowledge files that exist', async () => {
+  const kb = new Set(await readdir(new URL('knowledge/', repoPm)))
+  for (const name of await playbookNames()) {
+    const raw = await readFile(new URL(`playbooks/${name}.md`, repoPm), 'utf8')
+    assert.ok(!raw.includes('~/.headless/pm/knowledge'), `${name}: old knowledge path`)
+    for (const m of raw.matchAll(/`knowledge\/([^`]+\.md)`/g)) {
+      assert.ok(kb.has(m[1]), `${name}: missing knowledge/${m[1]}`)
+    }
+  }
 })
-
-test('/pm skill contains lifecycle orchestrator routing', async () => {
-  const { fileURLToPath } = await import('node:url')
-  const { dirname } = await import('node:path')
-  const { readFile } = await import('node:fs/promises')
-  const skillPath = join(dirname(fileURLToPath(import.meta.url)), '..', 'skills', 'pm', 'SKILL.md')
-  const content = await readFile(skillPath, 'utf8')
-  assert.ok(content.includes('PM Lifecycle'), 'should read ## PM Lifecycle from context.md')
-  assert.ok(content.includes('/pm-discover'), 'should route to pm-discover')
-  assert.ok(content.includes('/pm-define'), 'should route to pm-define')
-  assert.ok(content.includes('/pm-plan'), 'should route to pm-plan')
-  assert.ok(content.includes('/pm-release-lifecycle'), 'should route to pm-release-lifecycle (ship)')
-  assert.ok(content.includes('/pm-launch'), 'should route to pm-launch')
-  assert.ok(content.includes('/pm-learn'), 'should route to pm-learn')
-})
-
-const v02Skills = [
-  'pm-incident-response',
-  'pm-nps-csat',
-  'pm-sla-slo',
-  'pm-customer-health',
-  'pm-pricing-changes',
-  'pm-sunset-deprecation',
-  'pm-feature-flags',
-]
-
-for (const skillName of v02Skills) {
-  test(`${skillName} skill file exists`, async () => {
-    const { fileURLToPath } = await import('node:url')
-    const { dirname } = await import('node:path')
-    const skillPath = join(dirname(fileURLToPath(import.meta.url)), '..', 'skills', skillName, 'SKILL.md')
-    await access(skillPath, constants.F_OK)
-  })
-}
 
 test('installTools removes retired tools but keeps everything else', async () => {
   const pm = join(tmpHome, '.headless', 'pm')
   await mkdir(join(pm, 'pm-competitive-scan'), { recursive: true })
   await mkdir(join(pm, 'my-own-notes'), { recursive: true })
+  await mkdir(join(pm, 'learned'), { recursive: true })
   await writeFile(join(pm, 'installed-skills.json'), '["pm"]')
 
   await installTools()
@@ -128,11 +112,11 @@ test('installTools removes retired tools but keeps everything else', async () =>
   assert.ok(!entries.includes('pm-competitive-scan'), 'retired tool should be removed')
   assert.ok(entries.includes('my-own-notes'), 'user folder must survive')
   assert.ok(entries.includes('installed-skills.json'), 'manifest must survive')
-  assert.ok(entries.includes('knowledge'))
+  assert.ok(entries.includes('learned'), 'learned playbooks must survive')
 })
 
 // --- converters ---
-const { parseFrontmatter, convertForClaude, convertForGemini, convertForCodex } = await import('../lib/converters.js')
+const { parseFrontmatter, convertForClaude, convertForCodex } = await import('../lib/converters.js')
 
 const SAMPLE_SKILL = `---
 name: pm-sprint
@@ -157,14 +141,6 @@ test('parseFrontmatter extracts name and description', () => {
 test('convertForClaude returns content verbatim', () => {
   const result = convertForClaude(SAMPLE_SKILL)
   assert.equal(result, SAMPLE_SKILL)
-})
-
-test('convertForGemini returns valid TOML with description and prompt', () => {
-  const result = convertForGemini(SAMPLE_SKILL)
-  assert.ok(result.startsWith('description = "Orchestrate a full sprint cycle'))
-  assert.ok(result.includes('prompt = "'))
-  assert.ok(result.includes('# /pm-sprint'))
-  assert.ok(!result.includes('\n\n'))  // newlines are escaped as \n
 })
 
 test('convertForCodex replaces CLAUDE.md with AGENTS.md', () => {
@@ -192,7 +168,7 @@ test('detectCLIs returns array', async () => {
 
 test('detectCLIs only includes known cli names', async () => {
   const clis = await detectCLIs()
-  const valid = new Set(['claude', 'gemini', 'codex'])
+  const valid = new Set(['claude', 'codex', 'antigravity'])
   for (const cli of clis) {
     assert.ok(valid.has(cli), `unexpected cli: ${cli}`)
   }
@@ -207,13 +183,10 @@ test('installSkills writes SKILL.md to ~/.claude/skills/', async () => {
   assert.ok(entries.includes('SKILL.md'), `got ${entries}`)
 })
 
-test('installSkills writes .toml to ~/.gemini/commands/', async () => {
-  await installSkills(null, ['gemini'])
-  const tomlPath = join(tmpHome, '.gemini', 'commands', 'pm.toml')
-  await access(tomlPath, constants.F_OK)
-  const content = await readFile(tomlPath, 'utf8')
-  assert.ok(content.startsWith('description = "'))
-  assert.ok(content.includes('prompt = "'))
+test('installSkills writes pm to Antigravity', async () => {
+  await installSkills(null, ['antigravity'])
+  await access(join(tmpHome, '.gemini', 'antigravity-cli', 'skills', 'pm', 'SKILL.md'), constants.F_OK)
+  await access(join(tmpHome, '.gemini', 'antigravity-cli', 'skills', 'pm', 'INDEX.md'), constants.F_OK)
 })
 
 test('installSkills writes SKILL.md to ~/.agents/skills/ for Codex', async () => {
@@ -226,9 +199,9 @@ test('installSkills writes SKILL.md to ~/.agents/skills/ for Codex', async () =>
 })
 
 test('installSkills writes to all CLIs when all provided', async () => {
-  await installSkills(null, ['claude', 'gemini', 'codex'])
+  await installSkills(null, ['claude', 'codex', 'antigravity'])
   await access(join(tmpHome, '.claude', 'skills', 'pm', 'SKILL.md'), constants.F_OK)
-  await access(join(tmpHome, '.gemini', 'commands', 'pm.toml'), constants.F_OK)
+  await access(join(tmpHome, '.gemini', 'antigravity-cli', 'skills', 'pm', 'SKILL.md'), constants.F_OK)
   await access(join(tmpHome, '.agents', 'skills', 'pm', 'SKILL.md'), constants.F_OK)
 })
 
@@ -396,67 +369,76 @@ const repoSkills = async () => {
   return entries.filter(e => e.isDirectory()).map(e => e.name)
 }
 
-test('every folder in skills/ has SKILL.md and gets installed for Claude', async () => {
+test('the whole pm folder is installed for Claude: playbooks, knowledge, index', async () => {
   await installSkills(null, ['claude'])
-  for (const name of await repoSkills()) {
-    await access(new URL(`../skills/${name}/SKILL.md`, import.meta.url), constants.F_OK)
-    await access(join(tmpHome, '.claude', 'skills', name, 'SKILL.md'), constants.F_OK)
-  }
+  const dest = join(tmpHome, '.claude', 'skills', 'pm')
+  const playbooks = await readdir(join(dest, 'playbooks'))
+  assert.equal(playbooks.filter(f => !f.endsWith('.template.md')).length, (await playbookNames()).length)
+  assert.ok((await readdir(join(dest, 'knowledge'))).length > 50)
+  await access(join(dest, 'INDEX.md'), constants.F_OK)
+  assert.ok(!(await readdir(dest)).includes('pm.md'))
 })
 
-test('Obsidian note named after the skill is not installed', async () => {
-  await installSkills(null, ['claude'])
-  const entries = await readdir(join(tmpHome, '.claude', 'skills', 'pm'))
-  assert.ok(!entries.includes('pm.md'), `got ${entries}`)
-})
-
-test('every SKILL.md starts with frontmatter that has name and description', async () => {
-  const { parseFrontmatter } = await import('../lib/converters.js')
-  for (const name of await repoSkills()) {
-    const raw = await readFile(new URL(`../skills/${name}/SKILL.md`, import.meta.url), 'utf8')
-    assert.ok(raw.startsWith('---\n'), `${name}: frontmatter must be on line 1`)
-    const { meta } = parseFrontmatter(raw)
-    assert.equal(meta.name, name, `${name}: name mismatch`)
-    assert.ok(meta.description && meta.description.length > 20, `${name}: description missing`)
-  }
-})
-
-test('update retires a removed skill and keeps the user\'s own skills', async () => {
+test('update removes the old separate skill folders but keeps the user\'s skills and learned playbooks', async () => {
   const { cleanupRemovedSkills } = await import('../lib/installer.js')
-  await installSkills(null, ['claude'])
   const skills = join(tmpHome, '.claude', 'skills')
-  await mkdir(join(skills, 'pm-old-retired'), { recursive: true })
+  await mkdir(join(skills, 'pm-prd'), { recursive: true })
+  await writeFile(join(skills, 'pm-prd', 'SKILL.md'), 'old')
   const mf = join(tmpHome, '.headless', 'pm', 'installed-skills.json')
-  const m = JSON.parse(await readFile(mf, 'utf8'))
-  m.skills.push('pm-old-retired')
-  await writeFile(mf, JSON.stringify(m))
+  await mkdir(join(tmpHome, '.headless', 'pm', 'learned'), { recursive: true })
+  await writeFile(join(tmpHome, '.headless', 'pm', 'learned', 'uat.md'), 'mine')
+  await writeFile(mf, JSON.stringify(['pm', 'pm-prd'])) // v1 manifest from an old install
   await mkdir(join(skills, 'my-skill'), { recursive: true })
 
   await installSkills(null, ['claude'])
   await cleanupRemovedSkills(['claude'])
   const entries = await readdir(skills)
-  assert.ok(!entries.includes('pm-old-retired'), 'retired skill should be removed')
+  assert.ok(!entries.includes('pm-prd'), 'old separate skill should be removed')
   assert.ok(entries.includes('my-skill'), 'user skill must survive')
   assert.ok(entries.includes('pm'))
+  await access(join(tmpHome, '.headless', 'pm', 'learned', 'uat.md'), constants.F_OK)
 })
 
-test('reinstall keeps a backup of a SKILL.md the user edited', async () => {
+test('a playbook removed from the package is removed from the install', async () => {
   await installSkills(null, ['claude'])
-  const target = join(tmpHome, '.claude', 'skills', 'pm-prd', 'SKILL.md')
+  const mf = join(tmpHome, '.headless', 'pm', 'installed-skills.json')
+  const m = JSON.parse(await readFile(mf, 'utf8'))
+  const ghost = join(tmpHome, '.claude', 'skills', 'pm', 'playbooks', 'ghost.md')
+  await writeFile(ghost, 'x')
+  const { createHash } = await import('node:crypto')
+  m.files['claude/pm/playbooks/ghost.md'] = createHash('sha256').update('x').digest('hex')
+  await writeFile(mf, JSON.stringify(m))
+  await installSkills(null, ['claude'])
+  await assert.rejects(access(ghost))
+})
+
+test('reinstall keeps a backup of a playbook the user edited', async () => {
+  await installSkills(null, ['claude'])
+  const target = join(tmpHome, '.claude', 'skills', 'pm', 'playbooks', 'pm-prd.md')
   await writeFile(target, (await readFile(target, 'utf8')) + '\nMy team writes PRDs in Russian.\n')
   await installSkills(null, ['claude'])
   const backups = await readdir(join(tmpHome, '.headless', 'pm', 'backups'))
-  assert.ok(backups.some(b => b.startsWith('claude__pm-prd-')), `got ${backups}`)
+  assert.ok(backups.some(b => b.startsWith('claude__pm__playbooks__pm-prd.md-')), `got ${backups}`)
 })
 
-test('Codex agents are registered only for agent skills; legacy copies move', async () => {
+test('Codex: one pm skill, agents only for agent playbooks, survive cleanup; legacy copies go', async () => {
+  const { cleanupRemovedSkills } = await import('../lib/installer.js')
   await mkdir(join(tmpHome, '.codex', 'skills', 'pm-prd'), { recursive: true })
+  const mf = join(tmpHome, '.headless', 'pm', 'installed-skills.json')
+  const m = JSON.parse(await readFile(mf, 'utf8'))
+  m.skills.push('pm-prd', 'pm-radar')
+  await writeFile(mf, JSON.stringify(m))
   await installSkills(null, ['codex'])
+  await cleanupRemovedSkills(['codex'])
   const agents = await readdir(join(tmpHome, '.codex', 'agents'))
-  assert.ok(agents.includes('pm-radar.toml'), 'agent skill should be registered')
-  assert.ok(!agents.includes('swot-analysis.toml'), 'plain skill should not be an agent')
+  assert.ok(agents.includes('pm-radar.toml'), 'agent playbook should be registered')
+  assert.ok(!agents.includes('swot-analysis.toml'), 'plain playbook should not be an agent')
   const legacy = await readdir(join(tmpHome, '.codex', 'skills')).catch(() => [])
   assert.ok(!legacy.includes('pm-prd'), 'legacy copy should be removed')
+  const cfg = await readFile(join(tmpHome, '.codex', 'config.toml'), 'utf8')
+  assert.ok(cfg.includes('[agents.pm-radar]'))
+  const toml = await readFile(join(tmpHome, '.codex', 'agents', 'pm-radar.toml'), 'utf8')
+  assert.ok(toml.startsWith('name = "pm-radar"'))
 })
 
 test('printStatusline outputs [phase] Sprint N format when .pm/ exists', async () => {
@@ -485,10 +467,17 @@ test('printStatusline outputs [phase] Sprint N format when .pm/ exists', async (
   }
 })
 
-test('frontmatter holds only YAML: no HTML comments inside it', async () => {
-  for (const name of await repoSkills()) {
-    const raw = await readFile(new URL(`../skills/${name}/SKILL.md`, import.meta.url), 'utf8')
-    const fm = raw.match(/^---\n([\s\S]*?)\n---\n/)?.[1] ?? ''
-    assert.ok(!fm.includes('<!--'), `${name}: HTML comment inside frontmatter`)
-  }
+
+test('install without a manifest removes old copies that look like ours, keeps same-named user skills', async () => {
+  const { cleanupRemovedSkills } = await import('../lib/installer.js')
+  const skills = join(tmpHome, '.claude', 'skills')
+  await rm(join(tmpHome, '.headless', 'pm', 'installed-skills.json'), { force: true })
+  await mkdir(join(skills, 'pm-roadmap'), { recursive: true })
+  await writeFile(join(skills, 'pm-roadmap', 'skill.md'), '---\nname: pm-roadmap\n---\n## Universal Rules\n')
+  await mkdir(join(skills, 'strategy'), { recursive: true })
+  await writeFile(join(skills, 'strategy', 'SKILL.md'), '---\nname: strategy\n---\nMy own strategy skill\n')
+  await cleanupRemovedSkills(['claude'])
+  const entries = await readdir(skills)
+  assert.ok(!entries.includes('pm-roadmap'), 'old headless-pm copy should go')
+  assert.ok(entries.includes('strategy'), 'user skill with a legacy name must stay')
 })
