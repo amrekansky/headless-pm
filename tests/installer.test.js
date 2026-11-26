@@ -28,12 +28,10 @@ test('installTools copies pm-interview-prep and pm-sprint-brief', async () => {
   assert.ok(tools.includes('pm-sprint-brief'))
 })
 
-test('installTools copies paid tool stubs', async () => {
+test('installTools copies pm-feedback-cluster', async () => {
   await installTools()
   const tools = await readdir(join(tmpHome, '.headless', 'pm'))
   assert.ok(tools.includes('pm-feedback-cluster'))
-  assert.ok(tools.includes('pm-competitive-scan'))
-  assert.ok(tools.includes('pm-analytics-digest'))
 })
 
 test('run.sh in free tools is executable', async () => {
@@ -45,35 +43,35 @@ test('run.sh in free tools is executable', async () => {
 test('pm-release-lifecycle skill file exists', async () => {
   const { fileURLToPath } = await import('node:url')
   const { dirname } = await import('node:path')
-  const skillPath = join(dirname(fileURLToPath(import.meta.url)), '..', 'skills', 'pm-release-lifecycle', 'skill.md')
+  const skillPath = join(dirname(fileURLToPath(import.meta.url)), '..', 'skills', 'pm-release-lifecycle', 'SKILL.md')
   await access(skillPath, constants.F_OK)
 })
 
 test('pm-discover skill file exists', async () => {
   const { fileURLToPath } = await import('node:url')
   const { dirname } = await import('node:path')
-  const skillPath = join(dirname(fileURLToPath(import.meta.url)), '..', 'skills', 'pm-discover', 'skill.md')
+  const skillPath = join(dirname(fileURLToPath(import.meta.url)), '..', 'skills', 'pm-discover', 'SKILL.md')
   await access(skillPath, constants.F_OK)
 })
 
 test('pm-define skill file exists', async () => {
   const { fileURLToPath } = await import('node:url')
   const { dirname } = await import('node:path')
-  const skillPath = join(dirname(fileURLToPath(import.meta.url)), '..', 'skills', 'pm-define', 'skill.md')
+  const skillPath = join(dirname(fileURLToPath(import.meta.url)), '..', 'skills', 'pm-define', 'SKILL.md')
   await access(skillPath, constants.F_OK)
 })
 
 test('pm-plan skill file exists', async () => {
   const { fileURLToPath } = await import('node:url')
   const { dirname } = await import('node:path')
-  const skillPath = join(dirname(fileURLToPath(import.meta.url)), '..', 'skills', 'pm-plan', 'skill.md')
+  const skillPath = join(dirname(fileURLToPath(import.meta.url)), '..', 'skills', 'pm-plan', 'SKILL.md')
   await access(skillPath, constants.F_OK)
 })
 
 test('pm-launch skill file exists', async () => {
   const { fileURLToPath } = await import('node:url')
   const { dirname } = await import('node:path')
-  const skillPath = join(dirname(fileURLToPath(import.meta.url)), '..', 'skills', 'pm-launch', 'skill.md')
+  const skillPath = join(dirname(fileURLToPath(import.meta.url)), '..', 'skills', 'pm-launch', 'SKILL.md')
   await access(skillPath, constants.F_OK)
 })
 
@@ -81,7 +79,7 @@ test('pm-launch skill file exists', async () => {
 test('pm-learn skill file exists', async () => {
   const { fileURLToPath } = await import('node:url')
   const { dirname } = await import('node:path')
-  const skillPath = join(dirname(fileURLToPath(import.meta.url)), '..', 'skills', 'pm-learn', 'skill.md')
+  const skillPath = join(dirname(fileURLToPath(import.meta.url)), '..', 'skills', 'pm-learn', 'SKILL.md')
   await access(skillPath, constants.F_OK)
 })
 
@@ -89,7 +87,7 @@ test('/pm skill contains lifecycle orchestrator routing', async () => {
   const { fileURLToPath } = await import('node:url')
   const { dirname } = await import('node:path')
   const { readFile } = await import('node:fs/promises')
-  const skillPath = join(dirname(fileURLToPath(import.meta.url)), '..', 'skills', 'pm', 'skill.md')
+  const skillPath = join(dirname(fileURLToPath(import.meta.url)), '..', 'skills', 'pm', 'SKILL.md')
   const content = await readFile(skillPath, 'utf8')
   assert.ok(content.includes('PM Lifecycle'), 'should read ## PM Lifecycle from context.md')
   assert.ok(content.includes('/pm-discover'), 'should route to pm-discover')
@@ -114,21 +112,23 @@ for (const skillName of v02Skills) {
   test(`${skillName} skill file exists`, async () => {
     const { fileURLToPath } = await import('node:url')
     const { dirname } = await import('node:path')
-    const skillPath = join(dirname(fileURLToPath(import.meta.url)), '..', 'skills', skillName, 'skill.md')
+    const skillPath = join(dirname(fileURLToPath(import.meta.url)), '..', 'skills', skillName, 'SKILL.md')
     await access(skillPath, constants.F_OK)
   })
 }
 
-test('installTools removes stale tools not in known list', async () => {
-  // pre-create a stale tool
-  const { mkdir, writeFile } = await import('node:fs/promises')
-  const staleDir = join(tmpHome, '.headless', 'pm', 'old-tool-name')
-  await mkdir(staleDir, { recursive: true })
-  await writeFile(join(staleDir, 'run.sh'), '#!/bin/bash')
+test('installTools removes retired tools but keeps everything else', async () => {
+  const pm = join(tmpHome, '.headless', 'pm')
+  await mkdir(join(pm, 'pm-competitive-scan'), { recursive: true })
+  await mkdir(join(pm, 'my-own-notes'), { recursive: true })
+  await writeFile(join(pm, 'installed-skills.json'), '["pm"]')
 
   await installTools()
-  const tools = await readdir(join(tmpHome, '.headless', 'pm'))
-  assert.ok(!tools.includes('old-tool-name'), 'stale tool should be removed')
+  const entries = await readdir(pm)
+  assert.ok(!entries.includes('pm-competitive-scan'), 'retired tool should be removed')
+  assert.ok(entries.includes('my-own-notes'), 'user folder must survive')
+  assert.ok(entries.includes('installed-skills.json'), 'manifest must survive')
+  assert.ok(entries.includes('knowledge'))
 })
 
 // --- converters ---
@@ -201,24 +201,24 @@ test('detectCLIs only includes known cli names', async () => {
 // --- cross-CLI installSkills ---
 const { installSkills } = await import('../lib/installer.js')
 
-test('installSkills writes skill.md to ~/.claude/skills/', async () => {
+test('installSkills writes SKILL.md to ~/.claude/skills/', async () => {
   await installSkills(null, ['claude'])
-  const skillPath = join(tmpHome, '.claude', 'skills', 'pm', 'skill.md')
-  await access(skillPath, constants.F_OK)
+  const entries = await readdir(join(tmpHome, '.claude', 'skills', 'pm'))
+  assert.ok(entries.includes('SKILL.md'), `got ${entries}`)
 })
 
-test('installSkills writes .toml to ~/.gemini/commands/headless-pm/', async () => {
+test('installSkills writes .toml to ~/.gemini/commands/', async () => {
   await installSkills(null, ['gemini'])
-  const tomlPath = join(tmpHome, '.gemini', 'commands', 'headless-pm', 'pm.toml')
+  const tomlPath = join(tmpHome, '.gemini', 'commands', 'pm.toml')
   await access(tomlPath, constants.F_OK)
   const content = await readFile(tomlPath, 'utf8')
   assert.ok(content.startsWith('description = "'))
   assert.ok(content.includes('prompt = "'))
 })
 
-test('installSkills writes SKILL.md to ~/.codex/skills/', async () => {
+test('installSkills writes SKILL.md to ~/.agents/skills/ for Codex', async () => {
   await installSkills(null, ['codex'])
-  const skillPath = join(tmpHome, '.codex', 'skills', 'pm', 'SKILL.md')
+  const skillPath = join(tmpHome, '.agents', 'skills', 'pm', 'SKILL.md')
   await access(skillPath, constants.F_OK)
   const content = await readFile(skillPath, 'utf8')
   assert.ok(content.startsWith('---\n'))
@@ -227,9 +227,9 @@ test('installSkills writes SKILL.md to ~/.codex/skills/', async () => {
 
 test('installSkills writes to all CLIs when all provided', async () => {
   await installSkills(null, ['claude', 'gemini', 'codex'])
-  await access(join(tmpHome, '.claude', 'skills', 'pm', 'skill.md'), constants.F_OK)
-  await access(join(tmpHome, '.gemini', 'commands', 'headless-pm', 'pm.toml'), constants.F_OK)
-  await access(join(tmpHome, '.codex', 'skills', 'pm', 'SKILL.md'), constants.F_OK)
+  await access(join(tmpHome, '.claude', 'skills', 'pm', 'SKILL.md'), constants.F_OK)
+  await access(join(tmpHome, '.gemini', 'commands', 'pm.toml'), constants.F_OK)
+  await access(join(tmpHome, '.agents', 'skills', 'pm', 'SKILL.md'), constants.F_OK)
 })
 
 // --- cross-CLI MCP ---
@@ -243,8 +243,10 @@ test('installMcpServers skips gracefully when no CLIs detected', async () => {
 // --- v0.6.0: MCP_SERVERS expansion ---
 const { MCP_SERVERS: MCP_V060, installPrerequisiteSkills } = await import('../lib/installer.js')
 
-test('MCP_SERVERS has 8 entries in v0.6.0', () => {
-  assert.equal(MCP_V060.length, 8)
+test('MCP_SERVERS keeps the core integrations', () => {
+  for (const name of ['notion', 'linear', 'jira', 'miro']) {
+    assert.ok(MCP_V060.some(s => s.name === name), `${name} missing`)
+  }
 })
 
 test('MCP_SERVERS includes google-sheets', () => {
@@ -386,43 +388,75 @@ test('printStatusline outputs empty string when .pm/ is absent', async () => {
   }
 })
 
-// --- v0.8.0: 30 framework skills + isHeadlessPmSkill fix ---
+// --- every skill folder installs ---
 
-test('FREE_SKILLS contains all 30 framework skills', async () => {
-  const src = await readFile(new URL('../lib/installer.js', import.meta.url), 'utf8')
-  const freeBlock = src.match(/const FREE_SKILLS = \[([\s\S]*?)\]/)?.[1] ?? ''
-  const entries = freeBlock.match(/'[^']+'/g) ?? []
-  assert.ok(entries.length >= 52, `Expected >= 52 FREE_SKILLS, got ${entries.length}`)
-  const required = [
-    'ansoff-matrix', 'assumption-mapping', 'attitudinal-segmentation', 'audience-tailoring',
-    'beachhead-mapping', 'brainstorm-experiments', 'competitive-battlecard', 'continuous-interview-synthesis',
-    'dashboard-structuring', 'feedback-triage', 'funnel-analysis', 'growth-loops', 'icp-definition',
-    'lean-canvas', 'market-sizing', 'messaging-hierarchy', 'north-star-selection', 'opportunity-solution-tree',
-    'pestle-analysis', 'positioning-five-component', 'pre-mortem', 'product-work-levels', 'risk-escalation',
-    'strategy-stack', 'switch-interview', 'swot-analysis', 'tam-sizing', 'user-segmentation',
-    'vision-setting', 'weekly-digest',
-  ]
-  for (const name of required) {
-    assert.ok(entries.some(e => e === `'${name}'`), `FREE_SKILLS missing: ${name}`)
+const repoSkills = async () => {
+  const dir = new URL('../skills/', import.meta.url)
+  const entries = await readdir(dir, { withFileTypes: true })
+  return entries.filter(e => e.isDirectory()).map(e => e.name)
+}
+
+test('every folder in skills/ has SKILL.md and gets installed for Claude', async () => {
+  await installSkills(null, ['claude'])
+  for (const name of await repoSkills()) {
+    await access(new URL(`../skills/${name}/SKILL.md`, import.meta.url), constants.F_OK)
+    await access(join(tmpHome, '.claude', 'skills', name, 'SKILL.md'), constants.F_OK)
   }
 })
 
-test('isHeadlessPmSkill uses knownSkills.has() not prefix check', async () => {
-  const src = await readFile(new URL('../lib/installer.js', import.meta.url), 'utf8')
-  assert.ok(src.includes('isHeadlessPmSkill = (name) => knownSkills.has(name)'),
-    'isHeadlessPmSkill must be set-based, not prefix-based')
-  assert.ok(!src.includes("name.startsWith('pm-')") || src.indexOf('isHeadlessPmSkill') < src.indexOf("name.startsWith('pm-')"),
-    'startsWith check must not appear inside isHeadlessPmSkill definition')
+test('Obsidian note named after the skill is not installed', async () => {
+  await installSkills(null, ['claude'])
+  const entries = await readdir(join(tmpHome, '.claude', 'skills', 'pm'))
+  assert.ok(!entries.includes('pm.md'), `got ${entries}`)
 })
 
-test('framework skills are in FREE_SKILLS, not PAID_SKILLS', async () => {
-  const src = await readFile(new URL('../lib/installer.js', import.meta.url), 'utf8')
-  const paidBlock = src.match(/const PAID_SKILLS = \[([\s\S]*?)\]/)?.[1] ?? ''
-  const paidEntries = paidBlock.match(/'[^']+'/g) ?? []
-  const frameworkSkills = ['ansoff-matrix', 'vision-setting', 'tam-sizing', 'funnel-analysis', 'growth-loops']
-  for (const name of frameworkSkills) {
-    assert.ok(!paidEntries.some(e => e === `'${name}'`), `${name} should not be in PAID_SKILLS`)
+test('every SKILL.md starts with frontmatter that has name and description', async () => {
+  const { parseFrontmatter } = await import('../lib/converters.js')
+  for (const name of await repoSkills()) {
+    const raw = await readFile(new URL(`../skills/${name}/SKILL.md`, import.meta.url), 'utf8')
+    assert.ok(raw.startsWith('---\n'), `${name}: frontmatter must be on line 1`)
+    const { meta } = parseFrontmatter(raw)
+    assert.equal(meta.name, name, `${name}: name mismatch`)
+    assert.ok(meta.description && meta.description.length > 20, `${name}: description missing`)
   }
+})
+
+test('update retires a removed skill and keeps the user\'s own skills', async () => {
+  const { cleanupRemovedSkills } = await import('../lib/installer.js')
+  await installSkills(null, ['claude'])
+  const skills = join(tmpHome, '.claude', 'skills')
+  await mkdir(join(skills, 'pm-old-retired'), { recursive: true })
+  const mf = join(tmpHome, '.headless', 'pm', 'installed-skills.json')
+  const m = JSON.parse(await readFile(mf, 'utf8'))
+  m.skills.push('pm-old-retired')
+  await writeFile(mf, JSON.stringify(m))
+  await mkdir(join(skills, 'my-skill'), { recursive: true })
+
+  await installSkills(null, ['claude'])
+  await cleanupRemovedSkills(['claude'])
+  const entries = await readdir(skills)
+  assert.ok(!entries.includes('pm-old-retired'), 'retired skill should be removed')
+  assert.ok(entries.includes('my-skill'), 'user skill must survive')
+  assert.ok(entries.includes('pm'))
+})
+
+test('reinstall keeps a backup of a SKILL.md the user edited', async () => {
+  await installSkills(null, ['claude'])
+  const target = join(tmpHome, '.claude', 'skills', 'pm-prd', 'SKILL.md')
+  await writeFile(target, (await readFile(target, 'utf8')) + '\nMy team writes PRDs in Russian.\n')
+  await installSkills(null, ['claude'])
+  const backups = await readdir(join(tmpHome, '.headless', 'pm', 'backups'))
+  assert.ok(backups.some(b => b.startsWith('claude__pm-prd-')), `got ${backups}`)
+})
+
+test('Codex agents are registered only for agent skills; legacy copies move', async () => {
+  await mkdir(join(tmpHome, '.codex', 'skills', 'pm-prd'), { recursive: true })
+  await installSkills(null, ['codex'])
+  const agents = await readdir(join(tmpHome, '.codex', 'agents'))
+  assert.ok(agents.includes('pm-radar.toml'), 'agent skill should be registered')
+  assert.ok(!agents.includes('swot-analysis.toml'), 'plain skill should not be an agent')
+  const legacy = await readdir(join(tmpHome, '.codex', 'skills')).catch(() => [])
+  assert.ok(!legacy.includes('pm-prd'), 'legacy copy should be removed')
 })
 
 test('printStatusline outputs [phase] Sprint N format when .pm/ exists', async () => {
@@ -441,7 +475,8 @@ test('printStatusline outputs [phase] Sprint N format when .pm/ exists', async (
   process.chdir(testDir)
   try {
     await psLine()
-    assert.ok(captured.startsWith('[plan] Sprint'), `expected statusline, got: "${captured}"`)
+    const plain = captured.replace(/\x1b\[[0-9;]*m/g, '')
+    assert.ok(plain.startsWith('[plan] Sprint'), `expected statusline, got: "${plain}"`)
     assert.ok(captured.includes('Ship auth feature'), `expected focus in output, got: "${captured}"`)
   } finally {
     process.stdout.write = origWrite
