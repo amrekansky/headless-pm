@@ -5,39 +5,59 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { constants } from 'node:fs'
 
-let tmpHome
-test.before(async () => {
-  tmpHome = await mkdtemp(join(tmpdir(), 'headless-pm-test-'))
-  process.env.HOME = tmpHome
-})
+// Every test that touches HOME gets its own fresh, empty one (withHome), so
+// tests never depend on what an earlier test left behind and can run alone.
+const realHome = process.env.HOME
+const sandbox = await mkdtemp(join(tmpdir(), 'headless-pm-test-'))
+process.env.HOME = sandbox
 test.after(async () => {
-  await rm(tmpHome, { recursive: true, force: true })
+  process.env.HOME = realHome
+  await rm(sandbox, { recursive: true, force: true })
 })
+
+async function withHome(fn) {
+  const prev = process.env.HOME
+  const home = await mkdtemp(join(tmpdir(), 'headless-pm-home-'))
+  process.env.HOME = home
+  try { return await fn(home) } finally {
+    process.env.HOME = prev
+    await rm(home, { recursive: true, force: true })
+  }
+}
+const quiet = async fn => { const l = console.log; console.log = () => {}; try { return await fn() } finally { console.log = l } }
 
 const { installTools } = await import('../lib/installer.js')
 
 test('installTools creates ~/.headless/pm/ directory', async () => {
-  await installTools()
-  await access(join(tmpHome, '.headless', 'pm'), constants.F_OK)
+  await withHome(async home => {
+    await installTools()
+    await access(join(home, '.headless', 'pm'), constants.F_OK)
+  })
 })
 
 test('installTools copies pm-interview-prep and pm-sprint-brief', async () => {
-  await installTools()
-  const tools = await readdir(join(tmpHome, '.headless', 'pm'))
-  assert.ok(tools.includes('pm-interview-prep'))
-  assert.ok(tools.includes('pm-sprint-brief'))
+  await withHome(async home => {
+    await installTools()
+    const tools = await readdir(join(home, '.headless', 'pm'))
+    assert.ok(tools.includes('pm-interview-prep'))
+    assert.ok(tools.includes('pm-sprint-brief'))
+  })
 })
 
 test('installTools copies pm-feedback-cluster', async () => {
-  await installTools()
-  const tools = await readdir(join(tmpHome, '.headless', 'pm'))
-  assert.ok(tools.includes('pm-feedback-cluster'))
+  await withHome(async home => {
+    await installTools()
+    const tools = await readdir(join(home, '.headless', 'pm'))
+    assert.ok(tools.includes('pm-feedback-cluster'))
+  })
 })
 
 test('run.sh in free tools is executable', async () => {
-  await installTools()
-  const runSh = join(tmpHome, '.headless', 'pm', 'pm-interview-prep', 'run.sh')
-  await access(runSh, constants.X_OK)
+  await withHome(async home => {
+    await installTools()
+    const runSh = join(home, '.headless', 'pm', 'pm-interview-prep', 'run.sh')
+    await access(runSh, constants.X_OK)
+  })
 })
 
 const repoPm = new URL('../skills/pm/', import.meta.url)
@@ -101,18 +121,20 @@ test('playbooks point only at knowledge files that exist', async () => {
 })
 
 test('installTools removes retired tools but keeps everything else', async () => {
-  const pm = join(tmpHome, '.headless', 'pm')
-  await mkdir(join(pm, 'pm-competitive-scan'), { recursive: true })
-  await mkdir(join(pm, 'my-own-notes'), { recursive: true })
-  await mkdir(join(pm, 'learned'), { recursive: true })
-  await writeFile(join(pm, 'installed-skills.json'), '["pm"]')
+  await withHome(async home => {
+    const pm = join(home, '.headless', 'pm')
+    await mkdir(join(pm, 'pm-competitive-scan'), { recursive: true })
+    await mkdir(join(pm, 'my-own-notes'), { recursive: true })
+    await mkdir(join(pm, 'learned'), { recursive: true })
+    await writeFile(join(pm, 'installed-skills.json'), '["pm"]')
 
-  await installTools()
-  const entries = await readdir(pm)
-  assert.ok(!entries.includes('pm-competitive-scan'), 'retired tool should be removed')
-  assert.ok(entries.includes('my-own-notes'), 'user folder must survive')
-  assert.ok(entries.includes('installed-skills.json'), 'manifest must survive')
-  assert.ok(entries.includes('learned'), 'learned playbooks must survive')
+    await installTools()
+    const entries = await readdir(pm)
+    assert.ok(!entries.includes('pm-competitive-scan'), 'retired tool should be removed')
+    assert.ok(entries.includes('my-own-notes'), 'user folder must survive')
+    assert.ok(entries.includes('installed-skills.json'), 'manifest must survive')
+    assert.ok(entries.includes('learned'), 'learned playbooks must survive')
+  })
 })
 
 // --- converters ---
@@ -178,31 +200,39 @@ test('detectCLIs only includes known cli names', async () => {
 const { installSkills } = await import('../lib/installer.js')
 
 test('installSkills writes SKILL.md to ~/.claude/skills/', async () => {
-  await installSkills(null, ['claude'])
-  const entries = await readdir(join(tmpHome, '.claude', 'skills', 'pm'))
-  assert.ok(entries.includes('SKILL.md'), `got ${entries}`)
+  await withHome(async home => {
+    await installSkills(null, ['claude'])
+    const entries = await readdir(join(home, '.claude', 'skills', 'pm'))
+    assert.ok(entries.includes('SKILL.md'), `got ${entries}`)
+  })
 })
 
 test('installSkills writes pm to Antigravity', async () => {
-  await installSkills(null, ['antigravity'])
-  await access(join(tmpHome, '.gemini', 'antigravity-cli', 'skills', 'pm', 'SKILL.md'), constants.F_OK)
-  await access(join(tmpHome, '.gemini', 'antigravity-cli', 'skills', 'pm', 'INDEX.md'), constants.F_OK)
+  await withHome(async home => {
+    await installSkills(null, ['antigravity'])
+    await access(join(home, '.gemini', 'antigravity-cli', 'skills', 'pm', 'SKILL.md'), constants.F_OK)
+    await access(join(home, '.gemini', 'antigravity-cli', 'skills', 'pm', 'INDEX.md'), constants.F_OK)
+  })
 })
 
 test('installSkills writes SKILL.md to ~/.agents/skills/ for Codex', async () => {
-  await installSkills(null, ['codex'])
-  const skillPath = join(tmpHome, '.agents', 'skills', 'pm', 'SKILL.md')
-  await access(skillPath, constants.F_OK)
-  const content = await readFile(skillPath, 'utf8')
-  assert.ok(content.startsWith('---\n'))
-  assert.ok(content.includes('name: "pm"'))
+  await withHome(async home => {
+    await installSkills(null, ['codex'])
+    const skillPath = join(home, '.agents', 'skills', 'pm', 'SKILL.md')
+    await access(skillPath, constants.F_OK)
+    const content = await readFile(skillPath, 'utf8')
+    assert.ok(content.startsWith('---\n'))
+    assert.ok(content.includes('name: "pm"'))
+  })
 })
 
 test('installSkills writes to all CLIs when all provided', async () => {
-  await installSkills(null, ['claude', 'codex', 'antigravity'])
-  await access(join(tmpHome, '.claude', 'skills', 'pm', 'SKILL.md'), constants.F_OK)
-  await access(join(tmpHome, '.gemini', 'antigravity-cli', 'skills', 'pm', 'SKILL.md'), constants.F_OK)
-  await access(join(tmpHome, '.agents', 'skills', 'pm', 'SKILL.md'), constants.F_OK)
+  await withHome(async home => {
+    await installSkills(null, ['claude', 'codex', 'antigravity'])
+    await access(join(home, '.claude', 'skills', 'pm', 'SKILL.md'), constants.F_OK)
+    await access(join(home, '.gemini', 'antigravity-cli', 'skills', 'pm', 'SKILL.md'), constants.F_OK)
+    await access(join(home, '.agents', 'skills', 'pm', 'SKILL.md'), constants.F_OK)
+  })
 })
 
 // --- cross-CLI MCP ---
@@ -370,75 +400,85 @@ const repoSkills = async () => {
 }
 
 test('the whole pm folder is installed for Claude: playbooks, knowledge, index', async () => {
-  await installSkills(null, ['claude'])
-  const dest = join(tmpHome, '.claude', 'skills', 'pm')
-  const playbooks = await readdir(join(dest, 'playbooks'))
-  assert.equal(playbooks.filter(f => !f.endsWith('.template.md')).length, (await playbookNames()).length)
-  assert.ok((await readdir(join(dest, 'knowledge'))).length > 50)
-  await access(join(dest, 'INDEX.md'), constants.F_OK)
-  assert.ok(!(await readdir(dest)).includes('pm.md'))
+  await withHome(async home => {
+    await installSkills(null, ['claude'])
+    const dest = join(home, '.claude', 'skills', 'pm')
+    const playbooks = await readdir(join(dest, 'playbooks'))
+    assert.equal(playbooks.filter(f => !f.endsWith('.template.md')).length, (await playbookNames()).length)
+    assert.ok((await readdir(join(dest, 'knowledge'))).length > 50)
+    await access(join(dest, 'INDEX.md'), constants.F_OK)
+    assert.ok(!(await readdir(dest)).includes('pm.md'))
+  })
 })
 
 test('update removes the old separate skill folders but keeps the user\'s skills and learned playbooks', async () => {
-  const { cleanupRemovedSkills } = await import('../lib/installer.js')
-  const skills = join(tmpHome, '.claude', 'skills')
-  await mkdir(join(skills, 'pm-prd'), { recursive: true })
-  await writeFile(join(skills, 'pm-prd', 'SKILL.md'), 'old')
-  const mf = join(tmpHome, '.headless', 'pm', 'installed-skills.json')
-  await mkdir(join(tmpHome, '.headless', 'pm', 'learned'), { recursive: true })
-  await writeFile(join(tmpHome, '.headless', 'pm', 'learned', 'uat.md'), 'mine')
-  await writeFile(mf, JSON.stringify(['pm', 'pm-prd'])) // v1 manifest from an old install
-  await mkdir(join(skills, 'my-skill'), { recursive: true })
+  await withHome(async home => {
+    const { cleanupRemovedSkills } = await import('../lib/installer.js')
+    const skills = join(home, '.claude', 'skills')
+    await mkdir(join(skills, 'pm-prd'), { recursive: true })
+    await writeFile(join(skills, 'pm-prd', 'SKILL.md'), 'old')
+    const mf = join(home, '.headless', 'pm', 'installed-skills.json')
+    await mkdir(join(home, '.headless', 'pm', 'learned'), { recursive: true })
+    await writeFile(join(home, '.headless', 'pm', 'learned', 'uat.md'), 'mine')
+    await writeFile(mf, JSON.stringify(['pm', 'pm-prd'])) // v1 manifest from an old install
+    await mkdir(join(skills, 'my-skill'), { recursive: true })
 
-  await installSkills(null, ['claude'])
-  await cleanupRemovedSkills(['claude'])
-  const entries = await readdir(skills)
-  assert.ok(!entries.includes('pm-prd'), 'old separate skill should be removed')
-  assert.ok(entries.includes('my-skill'), 'user skill must survive')
-  assert.ok(entries.includes('pm'))
-  await access(join(tmpHome, '.headless', 'pm', 'learned', 'uat.md'), constants.F_OK)
+    await installSkills(null, ['claude'])
+    await cleanupRemovedSkills(['claude'])
+    const entries = await readdir(skills)
+    assert.ok(!entries.includes('pm-prd'), 'old separate skill should be removed')
+    assert.ok(entries.includes('my-skill'), 'user skill must survive')
+    assert.ok(entries.includes('pm'))
+    await access(join(home, '.headless', 'pm', 'learned', 'uat.md'), constants.F_OK)
+  })
 })
 
 test('a playbook removed from the package is removed from the install', async () => {
-  await installSkills(null, ['claude'])
-  const mf = join(tmpHome, '.headless', 'pm', 'installed-skills.json')
-  const m = JSON.parse(await readFile(mf, 'utf8'))
-  const ghost = join(tmpHome, '.claude', 'skills', 'pm', 'playbooks', 'ghost.md')
-  await writeFile(ghost, 'x')
-  const { createHash } = await import('node:crypto')
-  m.files['claude/pm/playbooks/ghost.md'] = createHash('sha256').update('x').digest('hex')
-  await writeFile(mf, JSON.stringify(m))
-  await installSkills(null, ['claude'])
-  await assert.rejects(access(ghost))
+  await withHome(async home => {
+    await installSkills(null, ['claude'])
+    const mf = join(home, '.headless', 'pm', 'installed-skills.json')
+    const m = JSON.parse(await readFile(mf, 'utf8'))
+    const ghost = join(home, '.claude', 'skills', 'pm', 'playbooks', 'ghost.md')
+    await writeFile(ghost, 'x')
+    const { createHash } = await import('node:crypto')
+    m.files['claude/pm/playbooks/ghost.md'] = createHash('sha256').update('x').digest('hex')
+    await writeFile(mf, JSON.stringify(m))
+    await installSkills(null, ['claude'])
+    await assert.rejects(access(ghost))
+  })
 })
 
 test('reinstall keeps a backup of a playbook the user edited', async () => {
-  await installSkills(null, ['claude'])
-  const target = join(tmpHome, '.claude', 'skills', 'pm', 'playbooks', 'pm-prd.md')
-  await writeFile(target, (await readFile(target, 'utf8')) + '\nMy team writes PRDs in Russian.\n')
-  await installSkills(null, ['claude'])
-  const backups = await readdir(join(tmpHome, '.headless', 'pm', 'backups'))
-  assert.ok(backups.some(b => b.startsWith('claude__pm__playbooks__pm-prd.md-')), `got ${backups}`)
+  await withHome(async home => {
+    await installSkills(null, ['claude'])
+    const target = join(home, '.claude', 'skills', 'pm', 'playbooks', 'pm-prd.md')
+    await writeFile(target, (await readFile(target, 'utf8')) + '\nMy team writes PRDs in Russian.\n')
+    await installSkills(null, ['claude'])
+    const backups = await readdir(join(home, '.headless', 'pm', 'backups'))
+    assert.ok(backups.some(b => b.startsWith('claude__pm__playbooks__pm-prd.md-')), `got ${backups}`)
+  })
 })
 
 test('Codex: one pm skill, agents only for agent playbooks, survive cleanup; legacy copies go', async () => {
-  const { cleanupRemovedSkills } = await import('../lib/installer.js')
-  await mkdir(join(tmpHome, '.codex', 'skills', 'pm-prd'), { recursive: true })
-  const mf = join(tmpHome, '.headless', 'pm', 'installed-skills.json')
-  const m = JSON.parse(await readFile(mf, 'utf8'))
-  m.skills.push('pm-prd', 'pm-radar')
-  await writeFile(mf, JSON.stringify(m))
-  await installSkills(null, ['codex'])
-  await cleanupRemovedSkills(['codex'])
-  const agents = await readdir(join(tmpHome, '.codex', 'agents'))
-  assert.ok(agents.includes('pm-radar.toml'), 'agent playbook should be registered')
-  assert.ok(!agents.includes('swot-analysis.toml'), 'plain playbook should not be an agent')
-  const legacy = await readdir(join(tmpHome, '.codex', 'skills')).catch(() => [])
-  assert.ok(!legacy.includes('pm-prd'), 'legacy copy should be removed')
-  const cfg = await readFile(join(tmpHome, '.codex', 'config.toml'), 'utf8')
-  assert.ok(cfg.includes('[agents.pm-radar]'))
-  const toml = await readFile(join(tmpHome, '.codex', 'agents', 'pm-radar.toml'), 'utf8')
-  assert.ok(toml.startsWith('name = "pm-radar"'))
+  await withHome(async home => {
+    const { cleanupRemovedSkills } = await import('../lib/installer.js')
+    await mkdir(join(home, '.codex', 'skills', 'pm-prd'), { recursive: true })
+    // A record from an older install, written here so the test stands alone
+    await mkdir(join(home, '.headless', 'pm'), { recursive: true })
+    await writeFile(join(home, '.headless', 'pm', 'installed-skills.json'),
+      JSON.stringify({ version: 2, skills: ['pm', 'pm-prd', 'pm-radar'], files: {}, codexAgents: [] }))
+    await quiet(() => installSkills(null, ['codex']))
+    await quiet(() => cleanupRemovedSkills(['codex']))
+    const agents = await readdir(join(home, '.codex', 'agents'))
+    assert.ok(agents.includes('pm-radar.toml'), 'agent playbook should be registered')
+    assert.ok(!agents.includes('swot-analysis.toml'), 'plain playbook should not be an agent')
+    const legacy = await readdir(join(home, '.codex', 'skills')).catch(() => [])
+    assert.ok(!legacy.includes('pm-prd'), 'legacy copy should be removed')
+    const cfg = await readFile(join(home, '.codex', 'config.toml'), 'utf8')
+    assert.ok(cfg.includes('[agents.pm-radar]'))
+    const toml = await readFile(join(home, '.codex', 'agents', 'pm-radar.toml'), 'utf8')
+    assert.ok(toml.startsWith('name = "pm-radar"'))
+  })
 })
 
 test('printStatusline outputs [phase] Sprint N format when .pm/ exists', async () => {
@@ -469,17 +509,19 @@ test('printStatusline outputs [phase] Sprint N format when .pm/ exists', async (
 
 
 test('install without a manifest removes old copies that look like ours, keeps same-named user skills', async () => {
-  const { cleanupRemovedSkills } = await import('../lib/installer.js')
-  const skills = join(tmpHome, '.claude', 'skills')
-  await rm(join(tmpHome, '.headless', 'pm', 'installed-skills.json'), { force: true })
-  await mkdir(join(skills, 'pm-roadmap'), { recursive: true })
-  await writeFile(join(skills, 'pm-roadmap', 'skill.md'), '---\nname: pm-roadmap\n---\n## Universal Rules\n')
-  await mkdir(join(skills, 'strategy'), { recursive: true })
-  await writeFile(join(skills, 'strategy', 'SKILL.md'), '---\nname: strategy\n---\nMy own strategy skill\n')
-  await cleanupRemovedSkills(['claude'])
-  const entries = await readdir(skills)
-  assert.ok(!entries.includes('pm-roadmap'), 'old headless-pm copy should go')
-  assert.ok(entries.includes('strategy'), 'user skill with a legacy name must stay')
+  await withHome(async home => {
+    const { cleanupRemovedSkills } = await import('../lib/installer.js')
+    const skills = join(home, '.claude', 'skills')
+    await rm(join(home, '.headless', 'pm', 'installed-skills.json'), { force: true })
+    await mkdir(join(skills, 'pm-roadmap'), { recursive: true })
+    await writeFile(join(skills, 'pm-roadmap', 'skill.md'), '---\nname: pm-roadmap\n---\n## Universal Rules\n')
+    await mkdir(join(skills, 'strategy'), { recursive: true })
+    await writeFile(join(skills, 'strategy', 'SKILL.md'), '---\nname: strategy\n---\nMy own strategy skill\n')
+    await cleanupRemovedSkills(['claude'])
+    const entries = await readdir(skills)
+    assert.ok(!entries.includes('pm-roadmap'), 'old headless-pm copy should go')
+    assert.ok(entries.includes('strategy'), 'user skill with a legacy name must stay')
+  })
 })
 
 // --- regression: user data and valid Codex output ---
@@ -494,17 +536,6 @@ const parseToml = text => JSON.parse(execFileSync('python3', ['-c',
   'import sys,tomllib,json; print(json.dumps(tomllib.loads(sys.stdin.read())))'],
   { input: text, stdio: ['pipe', 'pipe', 'pipe'] }).toString())
 
-// Run fn with a fresh, empty HOME so earlier tests do not leak state.
-async function withHome(fn) {
-  const prev = process.env.HOME
-  const home = await mkdtemp(join(tmpdir(), 'headless-pm-home-'))
-  process.env.HOME = home
-  try { return await fn(home) } finally {
-    process.env.HOME = prev
-    await rm(home, { recursive: true, force: true })
-  }
-}
-const quiet = async fn => { const l = console.log; console.log = () => {}; try { return await fn() } finally { console.log = l } }
 
 test('Codex agent text keeps apostrophes as written and stays valid TOML', { skip: !hasTomllib && 'python3 tomllib missing' }, async () => {
   const { convertForCodexAgent } = await import('../lib/converters.js')
@@ -887,5 +918,23 @@ test('on case-sensitive disks an old playbook whose name differed only by case i
     const names = await readdir(dir)
     assert.ok(names.includes('pm-prd.md'))
     assert.ok(!names.includes('PM-PRD.md'), 'old copy should be removed')
+  })
+})
+
+test('repeated installs leave Codex settings byte-identical when other tables follow our block', async () => {
+  const { cleanupRemovedSkills } = await import('../lib/installer.js')
+  await withHome(async home => {
+    await mkdir(join(home, '.codex'), { recursive: true })
+    const cfgPath = join(home, '.codex', 'config.toml')
+    await writeFile(cfgPath, 'model = "o3"\n')
+    const run = () => quiet(async () => { await installSkills(null, ['codex']); await cleanupRemovedSkills() })
+    await run()
+    // Codex adds its own table after ours
+    await writeFile(cfgPath, (await readFile(cfgPath, 'utf8')) + '\n[projects."/x"]\ntrust_level = "trusted"\n')
+    await run()
+    const b = await readFile(cfgPath, 'utf8')
+    await run()
+    assert.equal(await readFile(cfgPath, 'utf8'), b)
+    assert.ok(b.includes('[projects."/x"]'))
   })
 })
