@@ -868,3 +868,24 @@ test('Codex agent names that are not plain words are quoted in the settings tabl
     assert.equal(parsed.agents[name].description, 'x', name)
   }
 })
+
+const caseSensitiveTmp = await (async () => {
+  const d = await mkdtemp(join(tmpdir(), 'hpm-case-'))
+  try { await writeFile(join(d, 'a'), ''); await access(join(d, 'A')); return false } catch { return true } finally { await rm(d, { recursive: true, force: true }) }
+})()
+
+test('on case-sensitive disks an old playbook whose name differed only by case is removed', { skip: !caseSensitiveTmp && 'disk is case-insensitive' }, async () => {
+  await withHome(async home => {
+    await quiet(() => installSkills(null, ['claude']))
+    const mf = join(home, '.headless', 'pm', 'installed-skills.json')
+    const m = JSON.parse(await readFile(mf, 'utf8'))
+    const dir = join(home, '.claude', 'skills', 'pm', 'playbooks')
+    await writeFile(join(dir, 'PM-PRD.md'), 'old')
+    m.files['claude/pm/playbooks/PM-PRD.md'] = shaOf('old')
+    await writeFile(mf, JSON.stringify(m))
+    await quiet(() => installSkills(null, ['claude']))
+    const names = await readdir(dir)
+    assert.ok(names.includes('pm-prd.md'))
+    assert.ok(!names.includes('PM-PRD.md'), 'old copy should be removed')
+  })
+})
