@@ -805,3 +805,37 @@ test('an older install of our pm skill without fingerprints is updated in place,
     assert.ok(!out.some(s => s.includes('⚠')), out.join('\n'))
   })
 })
+
+test('Codex settings stay valid when the user defines agents with dotted keys or inline tables', { skip: !hasTomllib && 'python3 tomllib missing' }, async () => {
+  const cases = [
+    ['dotted key under [agents]', 'model = "o3"\n[agents]\npm-radar.description = "mine"\n'],
+    ['inline table under [agents]', '[agents]\npm-radar = { description = "mine", config_file = "/tmp/m.toml" }\n'],
+    ['quoted dotted key under [agents]', '[agents]\n"pm-radar".description = "mine"\n'],
+    ['dotted key at the top level', 'agents.pm-radar.description = "mine"\n\n[other]\nx = 1\n'],
+    ['sub-table header', '[agents.pm-radar.extra]\ndescription = "mine"\n[agents.pm-radar]\ndescription = "mine"\n'],
+    ['whole agents table inline', 'agents = { pm-radar = { description = "mine" } }\n'],
+  ]
+  for (const [label, user] of cases) {
+    await withHome(async home => {
+      await mkdir(join(home, '.codex'), { recursive: true })
+      const cfgPath = join(home, '.codex', 'config.toml')
+      await writeFile(cfgPath, user)
+      await quiet(() => installSkills(null, ['codex']))
+      let parsed
+      try { parsed = parseToml(await readFile(cfgPath, 'utf8')) } catch (e) { assert.fail(`${label}: invalid TOML: ${e.stderr ?? e.message}`) }
+      assert.equal(parsed.agents['pm-radar'].description, 'mine', label)
+    })
+  }
+})
+
+test('text inside a multi-line string in Codex settings is not mistaken for an agent', { skip: !hasTomllib && 'python3 tomllib missing' }, async () => {
+  await withHome(async home => {
+    await mkdir(join(home, '.codex'), { recursive: true })
+    const cfgPath = join(home, '.codex', 'config.toml')
+    await writeFile(cfgPath, "notes = '''\n[agents.pm-kickoff]\n'''\n")
+    await quiet(() => installSkills(null, ['codex']))
+    const parsed = parseToml(await readFile(cfgPath, 'utf8'))
+    assert.ok(parsed.agents['pm-kickoff'], 'our agent should still be registered')
+    assert.equal(parsed.notes, '[agents.pm-kickoff]\n')
+  })
+})
