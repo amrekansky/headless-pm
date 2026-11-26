@@ -859,3 +859,12 @@ test('Codex settings are replaced in one step and the original is kept once in b
     assert.deepEqual((await readdir(codex)).filter(f => f.includes('.tmp')), [])
   })
 })
+
+test('Codex agent names that are not plain words are quoted in the settings table header', { skip: !hasTomllib && 'python3 tomllib missing' }, async () => {
+  const { tomlKey } = await import('../lib/installer.js')
+  assert.equal(tomlKey('pm-radar'), 'pm-radar')
+  for (const name of ['pm.v2', 'my agent', 'анализ', 'a"b']) {
+    const parsed = parseToml(`[agents.${tomlKey(name)}]\ndescription = "x"\n`)
+    assert.equal(parsed.agents[name].description, 'x', name)
+  }
+})
