@@ -29,7 +29,7 @@ All paths below (`INDEX.md`, `playbooks/`, `knowledge/`) are relative to the fol
 
 When the user asks for status, "что дальше", "что делать сегодня", a full cycle (discovery, release, quarterly planning) or several artifacts at once, read `playbooks/dashboard.md` and follow it. Playbooks marked `agent: true` can run as parallel sub-agents:
 - Claude Code: use the Task tool with the playbook's content as the prompt.
-- Codex: the same playbooks are installed as Codex agents, or run `codex exec "$(cat <path-to-playbook>)"`.
+- Codex: the same playbooks are installed as Codex agents, or run `codex exec "$(cat ~/.agents/skills/pm/playbooks/<name>.md)"` (an absolute path, so it works from any project folder).
 - Antigravity or a plain chat: run the steps one after another yourself.
 
 ## Learning

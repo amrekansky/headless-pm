@@ -131,11 +131,11 @@ Use ✓ when the artifact file exists; ○ when it does not. Replace each column
 
 Before deciding what to orchestrate, spawn pm-radar to get a fresh situation snapshot.
 
-**Claude Code:** Use Task tool. Read `playbooks/pm-radar.md` first, then spawn a Task with that file's content as the system prompt. Pass the current working directory as context. Wait for the task to complete before proceeding.
+**Claude Code:** Use Task tool. Read `playbooks/pm-radar.md` from the pm skill folder (paths are relative to the folder with SKILL.md, not the project) first, then spawn a Task with that file's content as the system prompt. Pass the current working directory as context. Wait for the task to complete before proceeding.
 
 **Codex CLI:** Run in shell (non-interactive):
 ```bash
-codex exec "$(cat playbooks/pm-radar.md)"
+codex exec "$(cat ~/.agents/skills/pm/playbooks/pm-radar.md)"
 ```
 
 After pm-radar completes, read `.pm/situation.md` to get the synthesized situation.
@@ -153,11 +153,11 @@ Read `.pm/situation.md`. Based on the Recommended Workflow and the user's goal:
 
 ### Spawning an agent
 
-**Claude Code:** Use Task tool. Read `playbooks/{AGENT-NAME}.md`, spawn Task with that content as system prompt, pass `.pm/` directory as working context.
+**Claude Code:** Use Task tool. Read `playbooks/{AGENT-NAME}.md` from the pm skill folder, spawn Task with that content as system prompt, pass `.pm/` directory as working context.
 
 **Codex CLI (non-interactive):**
 ```bash
-codex exec "$(cat playbooks/{AGENT-NAME}.md)"
+codex exec "$(cat ~/.agents/skills/pm/playbooks/{AGENT-NAME}.md)"
 ```
 
 After each agent completes, read the artifact it wrote (listed in its `artifact_output` frontmatter). Run it through the `/pm-loop` quality-gate before presenting: verify it against its type rubric (and the active goal), revise what fails, repeat until it passes or hits the `maxIterations` cap (default 3), and append the review trail. Then summarize the verified artifact for the user before spawning the next agent.
