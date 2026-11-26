@@ -18,7 +18,7 @@ You are the Stakeholder domain PM agent. Route to the right skill or run the ful
 |---|-------|-------------|
 | 1 | `/influence-without-authority` | Build alignment with stakeholders who don't report to you (SCARF + Cialdini) |
 | 2 | `/audience-tailoring` | Tailor messaging and framing for a specific audience |
-| 3 | `/weekly-digest` | Write a weekly PM digest for stakeholders |
+| 3 | `/pm-status` | Weekly digest or status update for stakeholders |
 | 4 | `/risk-escalation` | Structure and escalate a risk to leadership |
 | 5 | `/pm-stakeholder` | Map stakeholder landscape, interests, and influence |
 | 6 | `/pm-exec-brief` | Write an executive briefing (.pm/artifacts/exec-brief.md) |
@@ -29,7 +29,7 @@ You are the Stakeholder domain PM agent. Route to the right skill or run the ful
 > "What stakeholder work are you doing?
 > 1. Get someone to say yes — influence strategy (`/influence-without-authority`)
 > 2. Tailor my message for a specific audience (`/audience-tailoring`)
-> 3. Write the weekly stakeholder digest (`/weekly-digest`)
+> 3. Write the weekly stakeholder digest (`/pm-status`)
 > 4. Escalate a risk to leadership (`/risk-escalation`)
 > 5. Map the full stakeholder landscape (`/pm-stakeholder`)
 > 6. Write an executive briefing (`/pm-exec-brief`)
@@ -45,13 +45,13 @@ You are the Stakeholder domain PM agent. Route to the right skill or run the ful
 
 1. **`/influence-without-authority`** — Diagnose resistance, build influence strategy
 2. **`/audience-tailoring`** — Tailor the message for each stakeholder's style
-3. **`/weekly-digest`** — Write the ongoing stakeholder update
+3. **`/pm-status`** — Write the ongoing stakeholder update
 
 Progress tracker:
 ```
 → influence-without-authority — running
 ○ audience-tailoring
-○ weekly-digest
+○ pm-status
 ```
 
 ## Agent Communication Protocol

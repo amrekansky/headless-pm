@@ -119,7 +119,7 @@ Open Claude Code (or Gemini CLI / Codex) in your project and let the hub route y
 
 ![/pm-agents hub — describe your task and headless-pm routes you to the right one of 8 PM domain subagents](docs/images/pm-agents.png)
 
-Common starters: `/pm-sprint-plan` · `/pm-prd` · `/pm-discovery` · `/cusdev` · `/pm-roadmap`. Skills work with or without a `.pm/STATE.md`.
+Common starters: `/pm-sprint-plan` · `/pm-prd` · `/pm-discover` · `/cusdev` · `/pm-roadmap`. Skills work with or without a `.pm/STATE.md`.
 
 ---
 
@@ -139,18 +139,18 @@ Once headless-pm is part of your week, the `/pm` orchestrator removes the last s
 | Domain Subagents | `/discovery`, `/customer-research`, `/strategy`, `/market-research`, `/execution`, `/gtm`, `/analytics`, `/stakeholder`, `/pm-agents` |
 | Orchestrator | `/pm` |
 | Customer Development | `/cusdev`, `/switch-interview`, `/continuous-interview-synthesis` |
-| Discovery & Research | `/pm-discover`, `/pm-discovery`, `/pm-define`, `/pm-hypothesis`, `/pm-learn`, `/pm-market`, `/pm-cjm`, `/opportunity-solution-tree` |
+| Discovery & Research | `/pm-discover`, `/pm-define`, `/pm-hypothesis`, `/pm-learn`, `/pm-cjm`, `/opportunity-solution-tree` |
 | JTBD & Segmentation | `/pm-jtbd`, `/pm-persona`, `/attitudinal-segmentation`, `/user-segmentation`, `/jtbd-interview`, `/pm-segmentation-synthesis` |
 | Survey & Feedback | `/pm-survey`, `/pm-nps-csat`, `/feedback-triage`, `/pm-cluster` |
-| Definition & Spec | `/pm-prd`, `/pm-story`, `/pm-epic`, `/pm-acceptance`, `/pm-brief` |
+| Definition & Spec | `/pm-prd`, `/pm-story`, `/pm-epic`, `/pm-acceptance` |
 | Sprint & Delivery | `/pm-sprint`, `/pm-sprint-plan`, `/pm-backlog`, `/pm-capacity`, `/pm-estimation`, `/pm-dependencies`, `/pm-kickoff`, `/pm-standup`, `/pm-status`, `/pm-demo`, `/pm-retro`, `/pm-save` |
 | Strategy | `/strategy-stack`, `/vision-setting`, `/product-work-levels`, `/ansoff-matrix`, `/swot-analysis`, `/pestle-analysis`, `/pm-radar` |
 | OKR & Roadmap | `/pm-okr`, `/pm-goals`, `/pm-roadmap`, `/pm-portfolio`, `/pm-prioritize`, `/pm-plan` |
-| Market & Sizing | `/tam-sizing`, `/market-sizing`, `/beachhead-mapping` |
+| Market & Sizing | `/market-sizing`, `/beachhead-mapping` |
 | Positioning & Messaging | `/positioning-five-component`, `/icp-definition`, `/messaging-hierarchy`, `/pm-positioning`, `/competitive-battlecard` |
 | Competitive | `/pm-competitive`, `/pm-competitive-synthesis` |
 | GTM & Launch | `/pm-gtm`, `/pm-launch`, `/pm-feature-flags`, `/pm-release`, `/pm-release-lifecycle`, `/pm-pricing-changes` |
-| Stakeholder & Comms | `/pm-stakeholder`, `/pm-exec-brief`, `/risk-escalation`, `/audience-tailoring`, `/weekly-digest`, `/influence-without-authority` |
+| Stakeholder & Comms | `/pm-stakeholder`, `/pm-exec-brief`, `/risk-escalation`, `/audience-tailoring`, `/influence-without-authority` |
 | Metrics & Analytics | `/pm-metrics`, `/north-star-selection`, `/funnel-analysis`, `/dashboard-structuring`, `/pm-ab`, `/pm-adoption`, `/pm-customer-health`, `/pm-analyst`, `/growth-loops` |
 | Experiments & Risk | `/assumption-mapping`, `/brainstorm-experiments`, `/lean-canvas`, `/pre-mortem`, `/pm-decision` |
 | Quality | `/pm-loop` — verify any artifact against its rubric and the active goal, revise until it holds up |
@@ -195,7 +195,7 @@ MCP setup runs automatically during install. You'll see a checkbox list — sele
 ├── decisions.md       # Decision log with [verbal/documented/intuition] tags
 ├── risks.md           # Active, mitigated, and closed risks
 ├── open-questions.md  # Open questions with due dates
-├── BRIEF.md           # Latest stakeholder brief (written by /pm-brief)
+├── BRIEF.md           # Latest stakeholder brief (written by /pm-status)
 ├── REVIEW.md          # Latest workspace health export (written by /pm-review)
 ├── stakeholders/      # One file per stakeholder — attitude, history, open asks
 │   └── {name}.md
@@ -234,7 +234,7 @@ npx headless-pm update               # Update to the latest version
 - One-step install: `npx headless-pm install` sets up the complete toolkit
 
 **PM workspace memory layer**
-- `/pm` opening dashboard shows staleness reminders for `/pm-brief` and `/pm-review`
+- `/pm` opening dashboard shows staleness reminders for `/pm-status` and `/pm-review`
 - `/pm-chat` — pour out meeting notes, decisions, and risks in one message; the right `.pm/` file gets updated for you
 - `/pm-review` — weekly workspace health sweep: stale risks, overdue questions, unimplemented decisions, stakeholders without recent contact
 - `.pm/` memory layer now created on install: `decisions.md`, `risks.md`, `open-questions.md`, `stakeholders/`

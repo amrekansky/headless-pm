@@ -97,7 +97,7 @@ Format:
   - [anything the team should know]
 ```
 
-Related skills: `/pm-sprint` (full sprint cycle context for standup health), `/pm-status` (escalate blocker-heavy standups into a stakeholder status report), `/pm-brief` (roll up the week's standups into an end-of-week brief)
+Related skills: `/pm-sprint` (full sprint cycle context for standup health), `/pm-status` (escalate blocker-heavy standups into a stakeholder status report), `/pm-status` (roll up the week's standups into an end-of-week brief)
 
 If Slack MCP: post to #standup or #pm channel.
 

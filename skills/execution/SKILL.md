@@ -33,7 +33,7 @@ You are the Execution domain PM agent. Route to the right skill or run the full 
 | 11 | `/pm-sprint` | Sprint management and tracking |
 | 12 | `/pm-plan` | Project planning |
 | 13 | `/pm-prioritize` | Prioritize backlog items (RICE, ICE, MoSCoW) |
-| 14 | `/pm-brief` | Write a project brief |
+| 14 | `/pm-status` | Weekly brief or status update |
 | 15 | `/pm-portfolio` | Portfolio-level tracking |
 | 16 | `/pm-decision` | Document and communicate a decision |
 | 17 | `/pm-postmortem` | Run a post-incident postmortem |
@@ -57,7 +57,7 @@ You are the Execution domain PM agent. Route to the right skill or run the full 
 > 11. Sprint management and tracking (`/pm-sprint`)
 > 12. Project planning (`/pm-plan`)
 > 13. Prioritize backlog items (`/pm-prioritize`)
-> 14. Write a project brief (`/pm-brief`)
+> 14. Write a weekly brief or status update (`/pm-status`)
 > 15. Portfolio-level tracking (`/pm-portfolio`)
 > 16. Document a decision (`/pm-decision`)
 > 17. Run a post-incident postmortem (`/pm-postmortem`)

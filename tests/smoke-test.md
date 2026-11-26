@@ -131,7 +131,7 @@ claude --tool ~/.headless/pm/pm-sprint-brief "Sprint 24, цель: запуст�
 
 ### 4.2 Прямой вызов скила
 ```
-/pm-discovery
+/pm-discover
 /pm-sprint
 /pm-roadmap
 ```

@@ -84,7 +84,18 @@ Ask:
 - [Decision] — needed from [who] — by [when]
 ```
 
-Related skills: `/pm-exec-brief` (compress the status report into a board-ready executive brief), `/weekly-digest` (roll up status reports into the weekly stakeholder digest), `/pm-standup` (use daily standups as the input data source for status reports)
+## Weekly digest mode
+If the user asks for a weekly brief, weekly digest or "what to send the team", use this mode on top of the status format.
+
+- **North Star line:** [current] vs [target] — [delta] [above/below/on track]. Example: "DAU: 12,400 vs 13,000 target — 4.6% below (-320 vs last week)".
+- **Wins are specific:** not "progress on onboarding" but "shipped A/B test on step 3; activation +8% in variant (n=2,400)".
+- **Blockers are actions:** who can unblock it and by when.
+- **Decisions needed:** what, options, deadline, consequence of inaction.
+- **Next week focus:** 3 items max.
+
+**Always (digest mode):** write a copy to `.pm/BRIEF.md` with `Last Updated: YYYY-MM-DD` as the first line. The `/pm` dashboard uses it to track when the last brief was sent.
+
+Related skills: `/pm-exec-brief` (compress the status report into a board-ready executive brief), `/pm-standup` (use daily standups as the input data source for status reports)
 
 If Confluence MCP: create/update status page in project space.
 If Slack MCP: post summary to #product-updates or #[project] channel.

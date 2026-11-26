@@ -133,7 +133,7 @@ npx headless-pm install
 
 What this does:
 - Detects which CLIs you installed (Claude, Gemini, Codex)
-- Installs all 101 PM skills into each one
+- Installs all 102 PM skills into each one
 - Installs the knowledge base to `~/.headless/pm/`
 - Asks about optional integrations (Notion, Linear, Miro) — press Enter to skip for now
 
@@ -235,7 +235,7 @@ my-product/
 
 ### 7. Your First Skills (Free Tier)
 
-You have 101 PM skills. Start with what's most useful right now:
+You have 102 PM skills. Start with what's most useful right now:
 
 | Skill | Claude / Gemini | Codex |
 |-------|----------------|-------|
@@ -247,7 +247,7 @@ You have 101 PM skills. Start with what's most useful right now:
 
 Each skill reads your `.pm/STATE.md` for context. The more specific your workspace, the better the output.
 
-> **Full skills list** → [docs/skills-reference.md](skills-reference.md) — all 101 skills with descriptions, when to use, and example prompts.
+> **Full skills list** → [docs/skills-reference.md](skills-reference.md) — all 102 skills with descriptions, when to use, and example prompts.
 
 ---
 
@@ -393,7 +393,7 @@ npx headless-pm install
 
 What this does:
 - Detects which CLIs you installed (Claude, Gemini, Codex)
-- Installs all 101 PM skills into each one
+- Installs all 102 PM skills into each one
 - Installs the knowledge base to `~/.headless/pm/`
 - Asks about optional integrations (Notion, Linear, Miro) — press Enter to skip for now
 
@@ -495,7 +495,7 @@ my-product/
 
 ### 7. Your First Skills (Free Tier)
 
-You have 101 PM skills. Start with what's most useful right now:
+You have 102 PM skills. Start with what's most useful right now:
 
 | Skill | Claude / Gemini | Codex |
 |-------|----------------|-------|
@@ -507,7 +507,7 @@ You have 101 PM skills. Start with what's most useful right now:
 
 Each skill reads your `.pm/STATE.md` for context. The more specific your workspace, the better the output.
 
-> **Full skills list** → [docs/skills-reference.md](skills-reference.md) — all 101 skills with descriptions, when to use, and example prompts.
+> **Full skills list** → [docs/skills-reference.md](skills-reference.md) — all 102 skills with descriptions, when to use, and example prompts.
 
 ---
 
@@ -668,7 +668,7 @@ npx headless-pm install
 
 What this does:
 - Detects which CLIs you installed (Claude, Gemini, Codex)
-- Installs all 101 PM skills into each one
+- Installs all 102 PM skills into each one
 - Installs the knowledge base to `~/.headless/pm/`
 - Asks about optional integrations (Notion, Linear, Miro) — press Enter to skip for now
 
@@ -771,7 +771,7 @@ my-product/
 
 ### 7. Your First Skills (Free Tier)
 
-You have 101 PM skills. Start with what's most useful right now:
+You have 102 PM skills. Start with what's most useful right now:
 
 | Skill | Claude / Gemini | Codex |
 |-------|----------------|-------|
@@ -783,7 +783,7 @@ You have 101 PM skills. Start with what's most useful right now:
 
 Each skill reads your `.pm/STATE.md` for context. The more specific your workspace, the better the output.
 
-> **Full skills list** → [docs/skills-reference.md](skills-reference.md) — all 101 skills with descriptions, when to use, and example prompts.
+> **Full skills list** → [docs/skills-reference.md](skills-reference.md) — all 102 skills with descriptions, when to use, and example prompts.
 
 ---
 
