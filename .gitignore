@@ -17,3 +17,7 @@ linkedin-banner*
 linkedin-gif-frames*/
 
 dist/
+
+# Локальные заметки для ИИ — не в пакет
+CLAUDE.md
+WIKI.md
