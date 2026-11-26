@@ -762,3 +762,46 @@ test('an old separate skill folder is moved to backups with the user\'s own file
     assert.equal(await readFile(join(pm, 'backups', kept[0]), 'utf8'), 'my notes')
   })
 })
+
+test('a user\'s own skill named pm is saved whole to backups with a visible warning before install', async () => {
+  await withHome(async home => {
+    const dir = join(home, '.claude', 'skills', 'pm')
+    await mkdir(dir, { recursive: true })
+    await writeFile(join(dir, 'SKILL.md'), '---\nname: pm\n---\nMy personal pm skill\n')
+    await writeFile(join(dir, 'notes.md'), 'my notes')
+    const out = []
+    const l = console.log
+    console.log = (...a) => out.push(a.join(' '))
+    try { await installSkills(null, ['claude']) } finally { console.log = l }
+    const names = await readdir(dir)
+    assert.ok(!names.includes('notes.md'), 'user files should not stay mixed into our folder')
+    assert.ok((await readFile(join(dir, 'SKILL.md'), 'utf8')).includes('~/.headless/pm/'))
+    const backups = join(home, '.headless', 'pm', 'backups')
+    const all = await readdir(backups, { recursive: true })
+    const skill = all.find(p => p.endsWith(join('claude', 'pm', 'SKILL.md')))
+    assert.ok(skill, `got ${all}`)
+    assert.equal(await readFile(join(backups, skill), 'utf8'), '---\nname: pm\n---\nMy personal pm skill\n')
+    assert.ok(all.some(p => p.endsWith(join('claude', 'pm', 'notes.md'))), `got ${all}`)
+    const warning = out.find(s => s.includes('⚠') && s.includes(backups))
+    assert.ok(warning, `no warning with the backup path in: ${out.join('\n')}`)
+
+    // Our own install is not treated as someone else's on the next run
+    out.length = 0
+    console.log = (...a) => out.push(a.join(' '))
+    try { await installSkills(null, ['claude']) } finally { console.log = l }
+    assert.ok(!out.some(s => s.includes('⚠')), out.join('\n'))
+  })
+})
+
+test('an older install of our pm skill without fingerprints is updated in place, no warning', async () => {
+  await withHome(async home => {
+    const dir = join(home, '.claude', 'skills', 'pm')
+    await mkdir(dir, { recursive: true })
+    await writeFile(join(dir, 'SKILL.md'), '---\nname: pm\n---\n## Universal Rules\n- read ~/.headless/pm/profile.md\n')
+    const out = []
+    const l = console.log
+    console.log = (...a) => out.push(a.join(' '))
+    try { await installSkills(null, ['claude']) } finally { console.log = l }
+    assert.ok(!out.some(s => s.includes('⚠')), out.join('\n'))
+  })
+})
