@@ -263,47 +263,7 @@ test('installSkills writes to all CLIs when all provided', async () => {
   })
 })
 
-// --- cross-CLI MCP ---
-test('installMcpServers skips gracefully when no CLIs detected', async () => {
-  const { installMcpServers } = await import('../lib/installer.js')
-  await assert.doesNotReject(async () => {
-    await installMcpServers(['linear'], [])
-  })
-})
-
-// --- v0.6.0: MCP_SERVERS expansion ---
-const { MCP_SERVERS: MCP_V060, installPrerequisiteSkills } = await import('../lib/installer.js')
-
-test('MCP_SERVERS keeps the core integrations', () => {
-  for (const name of ['notion', 'linear', 'jira', 'miro']) {
-    assert.ok(MCP_V060.some(s => s.name === name), `${name} missing`)
-  }
-})
-
-test('MCP_SERVERS includes google-sheets', () => {
-  assert.ok(MCP_V060.some(s => s.name === 'google-sheets'))
-})
-
-test('MCP_SERVERS includes figma', () => {
-  assert.ok(MCP_V060.some(s => s.name === 'figma'))
-})
-
-test('MCP_SERVERS includes slack', () => {
-  assert.ok(MCP_V060.some(s => s.name === 'slack'))
-})
-
-test('MCP_SERVERS includes github', () => {
-  assert.ok(MCP_V060.some(s => s.name === 'github'))
-})
-
-test('new MCP servers all use http transport', () => {
-  const newServers = ['google-sheets', 'figma', 'slack', 'github']
-  for (const name of newServers) {
-    const s = MCP_V060.find(s => s.name === name)
-    assert.ok(s, `${name} not found`)
-    assert.equal(s.transport, 'http', `${name} should use http transport`)
-  }
-})
+const { installPrerequisiteSkills } = await import('../lib/installer.js')
 
 test('installPrerequisiteSkills is exported and is a function', () => {
   assert.equal(typeof installPrerequisiteSkills, 'function')
@@ -753,14 +713,6 @@ test('the old assistant note is removed from every assistant config, even one no
   })
 })
 
-test('MCP setup never writes Gemini CLI settings', async () => {
-  const { installMcpServers } = await import('../lib/installer.js')
-  await withHome(async home => {
-    await quiet(() => installMcpServers(['linear'], ['gemini']))
-    await assert.rejects(access(join(home, '.gemini', 'settings.json')))
-  })
-})
-
 test('backups keep the original file extension', async () => {
   const { backupFileName } = await import('../lib/installer.js')
   assert.equal(backupFileName('codex-agents/pm-radar', 'S', '.toml'), 'codex-agents__pm-radar-S.toml')
@@ -900,7 +852,6 @@ test('text inside a multi-line string in Codex settings is not mistaken for an a
 })
 
 test('Codex settings are replaced in one step and the original is kept once in backups', async () => {
-  const { installMcpServers } = await import('../lib/installer.js')
   await withHome(async home => {
     const codex = join(home, '.codex')
     await mkdir(codex, { recursive: true })
@@ -911,10 +862,10 @@ test('Codex settings are replaced in one step and the original is kept once in b
     assert.equal(await readFile(keep, 'utf8'), 'model = "o3"\n')
     await writeFile(cfgPath, (await readFile(cfgPath, 'utf8')).replace('o3', 'o4'))
     await quiet(() => installSkills(null, ['codex']))
-    await quiet(() => installMcpServers(['linear'], ['codex']))
+    await quiet(() => installSkills(null, ['codex']))
     assert.equal(await readFile(keep, 'utf8'), 'model = "o3"\n', 'the first copy is never overwritten')
     const cfg = await readFile(cfgPath, 'utf8')
-    assert.ok(cfg.includes('model = "o4"') && cfg.includes('[mcp.linear]'))
+    assert.ok(cfg.includes('model = "o4"'))
     assert.deepEqual((await readdir(codex)).filter(f => f.includes('.tmp')), [])
   })
 })

@@ -3,18 +3,14 @@ import { Command } from 'commander'
 import {
   installTools,
   installSkills,
-  installMcpServers,
-  promptMcpSetup,
   printToolSummary,
   printPathInstructions,
   detectCLIs,
-  MCP_SERVERS,
   installPrerequisiteSkills,
   cleanupRemovedSkills,
   initWorkspace,
   printStatusline,
   printInstallNextSteps,
-  addCustomMcpServer,
   installStatusline,
 } from '../lib/installer.js'
 import { readdir } from 'node:fs/promises'
@@ -81,7 +77,6 @@ program
         printToolSummary()
         printPathInstructions()
       }
-      await promptMcpSetup(detectedCLIs)
       await installStatusline(detectedCLIs)
       printInstallNextSteps()
     } catch (err) {
@@ -156,29 +151,6 @@ program
     } catch {
       process.stdout.write('')
     }
-  })
-
-program
-  .command('mcp [args...]')
-  .description('Register PM MCP servers. Use "mcp add [name] [url]" to add a custom SSE server.')
-  .option('--list', 'Show available MCP servers without installing')
-  .action(async (args, opts) => {
-    if (opts.list) {
-      console.log('Available PM MCP servers:')
-      for (const s of MCP_SERVERS) {
-        console.log(`  ${s.name.padEnd(16)} — ${s.label}`)
-      }
-      console.log('\nAdd a custom server:')
-      console.log('  npx headless-pm mcp add <name> <url>')
-      return
-    }
-    if (args[0] === 'add') {
-      const [, name, url] = args
-      await addCustomMcpServer(name || null, url || null)
-      return
-    }
-    const names = args.length ? args : null
-    await installMcpServers(names)
   })
 
 if (process.argv.length === 2) program.help()

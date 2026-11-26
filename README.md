@@ -30,7 +30,7 @@ Works in Claude (web, desktop, Claude Code), Codex and Antigravity. Free.
 - **It adapts to you.** It remembers your language, tone, domain, terms and tools (Jira or Linear, your doc format) and uses them without being told again. Correct it once and it does it your way from then on.
 - **Project memory.** In a project folder it keeps a `.pm/` workspace: goals, backlog, decisions, risks and finished documents. It fills names, dates and numbers from there instead of leaving `[blanks]`.
 - **Parallel agents for big jobs.** A full discovery cycle, release or quarterly plan can run several steps at once as sub-agents (Claude Code, Codex).
-- **Connects to your tools.** If Jira, Linear, Notion, Slack or Miro is connected, it offers to put the result there and writes only after you say yes. If not, it gives you an import file (CSV, Markdown).
+- **Connects to your tools.** If your assistant has Jira, Linear, Notion, Slack or Miro connected, it offers to put the result there and writes only after you say yes. If not, it gives you an import file (CSV, Markdown).
 
 ## How it differs from a prompt pack
 
@@ -84,7 +84,6 @@ npx headless-pm install     # install pm into Claude Code, Codex, Antigravity
 npx headless-pm update      # update to the latest version
 npx headless-pm list        # show what is installed
 npx headless-pm init        # create a .pm/ workspace in the current folder
-npx headless-pm mcp         # connect Notion, Linear, Jira, Miro and others
 ```
 
 ---
