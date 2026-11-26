@@ -30,5 +30,18 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/amrekansky/headless-pm.git"
-  }
+  },
+  "files": [
+    "bin/",
+    "lib/",
+    "skills/**/*",
+    "!skills/*/*.md",
+    "skills/*/SKILL.md",
+    "skills/*/template.md",
+    "knowledge/",
+    "tools/free/",
+    "README.md",
+    "COWORK.md",
+    "LICENSE"
+  ]
 }
