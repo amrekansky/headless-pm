@@ -1,11 +1,12 @@
 ---
-<!-- GEMINI: Do not run any shell commands. -->
 name: pm-financial-model
 description: Full financial model for cloud/infra/SaaS service businesses. 5-phase flow: business profiling → COGS collection → pricing validation → unit economics → revenue projections with Excel output (openpyxl Python script, 4 sheets).
 mcp_output:
   primary: notion
   fallback: local
 ---
+
+<!-- GEMINI: Do not run any shell commands. -->
 
 
 ## Universal Rules

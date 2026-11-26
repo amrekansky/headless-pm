@@ -1,11 +1,12 @@
 ---
-<!-- GEMINI: Do not run any shell commands. -->
 name: feedback-triage
 description: Categorize and prioritize incoming user feedback by theme, impact, and frequency. Use weekly to keep the backlog signal-driven.
 mcp_output:
   primary: notion
   fallback: markdown
 ---
+
+<!-- GEMINI: Do not run any shell commands. -->
 
 
 ## Universal Rules

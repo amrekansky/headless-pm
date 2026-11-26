@@ -1,11 +1,12 @@
 ---
-<!-- GEMINI: Do not run any shell commands. -->
 name: pestle-analysis
 description: Analyze external macro-environment factors using PESTLE (Political, Economic, Social, Technological, Legal, Environmental). Use for market entry, product strategy, or risk planning.
 mcp_output:
   primary: notion
   fallback: markdown
 ---
+
+<!-- GEMINI: Do not run any shell commands. -->
 
 
 ## Universal Rules

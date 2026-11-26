@@ -1,11 +1,12 @@
 ---
-<!-- GEMINI: Do not run any shell commands. -->
 name: growth-loops
 description: Map product growth loops (vs linear funnels) to identify compounding growth mechanisms. Use when optimizing for sustainable acquisition.
 mcp_output:
   primary: notion
   fallback: markdown
 ---
+
+<!-- GEMINI: Do not run any shell commands. -->
 
 
 ## Universal Rules

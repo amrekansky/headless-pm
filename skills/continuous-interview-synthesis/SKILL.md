@@ -1,11 +1,12 @@
 ---
-<!-- GEMINI: Do not run any shell commands. -->
 name: continuous-interview-synthesis
 description: Synthesize insights from multiple continuous discovery interviews (Teresa Torres). Use after weekly interview cadence to update the opportunity solution tree.
 mcp_output:
   primary: notion
   fallback: markdown
 ---
+
+<!-- GEMINI: Do not run any shell commands. -->
 
 
 ## Universal Rules

@@ -1,11 +1,12 @@
 ---
-<!-- GEMINI: Do not run any shell commands. -->
 name: icp-definition
 description: Define the Ideal Customer Profile (ICP) with firmographic, behavioral, and psychographic attributes. Use before building sales motion or targeting campaigns.
 mcp_output:
   primary: notion
   fallback: markdown
 ---
+
+<!-- GEMINI: Do not run any shell commands. -->
 
 
 ## Universal Rules

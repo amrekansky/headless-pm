@@ -1,11 +1,12 @@
 ---
-<!-- GEMINI: Do not run any shell commands. -->
 name: assumption-mapping
 description: Map assumptions on criticality × uncertainty grid to find the Riskiest Assumption to Test (RAT). Use before committing to a solution.
 mcp_output:
   primary: notion
   fallback: markdown
 ---
+
+<!-- GEMINI: Do not run any shell commands. -->
 
 
 ## Universal Rules

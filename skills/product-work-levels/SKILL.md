@@ -1,11 +1,12 @@
 ---
-<!-- GEMINI: Do not run any shell commands. -->
 name: product-work-levels
 description: Classify product work across outcome levels (feature/product/company) to ensure the team works on the right problem. Use in sprint planning or strategy reviews.
 mcp_output:
   primary: notion
   fallback: markdown
 ---
+
+<!-- GEMINI: Do not run any shell commands. -->
 
 
 ## Universal Rules

@@ -1,11 +1,12 @@
 ---
-<!-- GEMINI: Do not run any shell commands. -->
 name: pm-dependencies
 description: Map dependencies between teams, systems, or initiatives. Identifies critical path, risks, and owners. Outputs to Miro.
 mcp_output:
   primary: miro
   fallback: notion
 ---
+
+<!-- GEMINI: Do not run any shell commands. -->
 
 
 ## Universal Rules

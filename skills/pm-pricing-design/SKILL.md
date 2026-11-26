@@ -1,11 +1,12 @@
 ---
-<!-- GEMINI: Do not run any shell commands. -->
 name: pm-pricing-design
 description: Greenfield pricing design for service businesses (cloud/infra/SaaS). Collects service type + COGS, runs competitive benchmarking, designs 3-4 tier structure, calculates gross margin per tier, outputs pricing table.
 mcp_output:
   primary: notion
   fallback: local
 ---
+
+<!-- GEMINI: Do not run any shell commands. -->
 
 
 ## Universal Rules

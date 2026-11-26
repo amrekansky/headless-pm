@@ -1,11 +1,12 @@
 ---
-<!-- GEMINI: Do not run any shell commands. -->
 name: opportunity-solution-tree
 description: Map opportunities and solutions in a tree structure (Teresa Torres). Use to visualize product strategy and ensure solutions connect to customer outcomes.
 mcp_output:
   primary: notion
   fallback: markdown
 ---
+
+<!-- GEMINI: Do not run any shell commands. -->
 
 
 ## Universal Rules

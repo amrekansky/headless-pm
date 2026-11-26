@@ -1,11 +1,12 @@
 ---
-<!-- GEMINI: Do not run any shell commands. -->
 name: ansoff-matrix
 description: Map growth strategies on the Ansoff Matrix (market penetration, market development, product development, diversification). Use for annual planning or growth strategy reviews.
 mcp_output:
   primary: notion
   fallback: markdown
 ---
+
+<!-- GEMINI: Do not run any shell commands. -->
 
 
 ## Universal Rules

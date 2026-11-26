@@ -1,11 +1,12 @@
 ---
-<!-- GEMINI: Do not run any shell commands. -->
 name: strategy-stack
 description: Build or audit the Product Strategy Stack (company mission → vision → strategy → roadmap → OKRs). Use to ensure alignment top-to-bottom.
 mcp_output:
   primary: notion
   fallback: markdown
 ---
+
+<!-- GEMINI: Do not run any shell commands. -->
 
 
 ## Universal Rules

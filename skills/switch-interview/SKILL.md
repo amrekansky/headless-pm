@@ -1,11 +1,12 @@
 ---
-<!-- GEMINI: Do not run any shell commands. -->
 name: switch-interview
 description: Conduct a JTBD Switch Interview to map the timeline of a customer switching from old solution to yours (Bob Moesta). Use to understand true buying triggers.
 mcp_output:
   primary: notion
   fallback: markdown
 ---
+
+<!-- GEMINI: Do not run any shell commands. -->
 
 
 ## Universal Rules

@@ -1,11 +1,12 @@
 ---
-<!-- GEMINI: Do not run any shell commands. -->
 name: tam-sizing
 description: Calculate TAM, SAM, and SOM using top-down and bottom-up methods. Use for investor decks, strategy reviews, or market entry decisions.
 mcp_output:
   primary: notion
   fallback: markdown
 ---
+
+<!-- GEMINI: Do not run any shell commands. -->
 
 
 ## Universal Rules

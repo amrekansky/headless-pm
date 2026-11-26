@@ -1,11 +1,12 @@
 ---
-<!-- GEMINI: Do not run any shell commands. -->
 name: dashboard-structuring
 description: Design the structure of a PM metrics dashboard for a product area. Use when setting up OKR tracking or reporting cadence.
 mcp_output:
   primary: notion
   fallback: markdown
 ---
+
+<!-- GEMINI: Do not run any shell commands. -->
 
 
 ## Universal Rules

@@ -1,11 +1,12 @@
 ---
-<!-- GEMINI: Do not run any shell commands. -->
 name: positioning-five-component
 description: Define product positioning using April Dunford's 5-component framework (Clearly Awesome). Use before writing copy, pricing, or sales materials.
 mcp_output:
   primary: notion
   fallback: markdown
 ---
+
+<!-- GEMINI: Do not run any shell commands. -->
 
 
 ## Universal Rules

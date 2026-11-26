@@ -1,11 +1,12 @@
 ---
-<!-- GEMINI: Do not run any shell commands. -->
 name: attitudinal-segmentation
 description: Segment users by attitudes, values, and beliefs rather than demographics. Use when demographic segments show no behavioral difference or product has mass appeal.
 mcp_output:
   primary: notion
   fallback: markdown
 ---
+
+<!-- GEMINI: Do not run any shell commands. -->
 
 
 ## Universal Rules

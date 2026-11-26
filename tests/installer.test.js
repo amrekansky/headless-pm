@@ -484,3 +484,11 @@ test('printStatusline outputs [phase] Sprint N format when .pm/ exists', async (
     await rm(testDir, { recursive: true, force: true })
   }
 })
+
+test('frontmatter holds only YAML: no HTML comments inside it', async () => {
+  for (const name of await repoSkills()) {
+    const raw = await readFile(new URL(`../skills/${name}/SKILL.md`, import.meta.url), 'utf8')
+    const fm = raw.match(/^---\n([\s\S]*?)\n---\n/)?.[1] ?? ''
+    assert.ok(!fm.includes('<!--'), `${name}: HTML comment inside frontmatter`)
+  }
+})

@@ -1,11 +1,12 @@
 ---
-<!-- GEMINI: Do not run any shell commands. -->
 name: risk-escalation
 description: Structure and communicate a risk escalation to stakeholders with context, impact, options, and recommendation. Use when a risk exceeds team authority or timeline.
 mcp_output:
   primary: notion
   fallback: markdown
 ---
+
+<!-- GEMINI: Do not run any shell commands. -->
 
 
 ## Universal Rules

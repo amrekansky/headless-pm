@@ -1,11 +1,12 @@
 ---
-<!-- GEMINI: Do not run any shell commands. -->
 name: brainstorm-experiments
 description: Generate A/B test and experiment ideas for a specific metric or hypothesis. Use before planning a sprint focused on a growth or engagement goal.
 mcp_output:
   primary: notion
   fallback: markdown
 ---
+
+<!-- GEMINI: Do not run any shell commands. -->
 
 
 ## Universal Rules

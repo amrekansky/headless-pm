@@ -1,11 +1,12 @@
 ---
-<!-- GEMINI: Do not run any shell commands. -->
 name: audience-tailoring
 description: Adapt a product update, decision, or analysis for different audiences (engineering, exec, customer-facing). Use before any multi-audience communication.
 mcp_output:
   primary: notion
   fallback: markdown
 ---
+
+<!-- GEMINI: Do not run any shell commands. -->
 
 
 ## Universal Rules

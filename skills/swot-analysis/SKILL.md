@@ -1,11 +1,12 @@
 ---
-<!-- GEMINI: Do not run any shell commands. -->
 name: swot-analysis
 description: Run a SWOT analysis (Strengths, Weaknesses, Opportunities, Threats) for a product, team, or strategic decision. Use quarterly or before major pivots.
 mcp_output:
   primary: notion
   fallback: markdown
 ---
+
+<!-- GEMINI: Do not run any shell commands. -->
 
 
 ## Universal Rules

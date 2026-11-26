@@ -1,11 +1,12 @@
 ---
-<!-- GEMINI: Do not run any shell commands. -->
 name: beachhead-mapping
 description: Identify and validate the beachhead market using Geoffrey Moore's Crossing the Chasm framework. Use when prioritizing which early segment to win first.
 mcp_output:
   primary: notion
   fallback: markdown
 ---
+
+<!-- GEMINI: Do not run any shell commands. -->
 
 
 ## Universal Rules

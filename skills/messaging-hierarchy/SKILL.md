@@ -1,11 +1,12 @@
 ---
-<!-- GEMINI: Do not run any shell commands. -->
 name: messaging-hierarchy
 description: Build a product messaging hierarchy from tagline to proof points. Use before writing landing pages, pitch decks, or sales scripts.
 mcp_output:
   primary: notion
   fallback: markdown
 ---
+
+<!-- GEMINI: Do not run any shell commands. -->
 
 
 ## Universal Rules

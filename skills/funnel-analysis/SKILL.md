@@ -1,11 +1,12 @@
 ---
-<!-- GEMINI: Do not run any shell commands. -->
 name: funnel-analysis
 description: Analyze conversion funnel stages from awareness to retention. Use to find the biggest conversion drop-off and prioritize fixes.
 mcp_output:
   primary: notion
   fallback: markdown
 ---
+
+<!-- GEMINI: Do not run any shell commands. -->
 
 
 ## Universal Rules

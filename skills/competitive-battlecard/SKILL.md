@@ -1,11 +1,12 @@
 ---
-<!-- GEMINI: Do not run any shell commands. -->
 name: competitive-battlecard
 description: Create a sales battle card for a specific competitor. Use to equip sales/CS with objection handling and differentiation talking points.
 mcp_output:
   primary: notion
   fallback: markdown
 ---
+
+<!-- GEMINI: Do not run any shell commands. -->
 
 
 ## Universal Rules

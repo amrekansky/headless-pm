@@ -1,11 +1,12 @@
 ---
-<!-- GEMINI: Do not run any shell commands. -->
 name: market-sizing
 description: Estimate market size using top-down (industry data) and bottom-up (unit economics) approaches. Use for fundraising, strategy reviews, or new segment entry.
 mcp_output:
   primary: notion
   fallback: markdown
 ---
+
+<!-- GEMINI: Do not run any shell commands. -->
 
 
 ## Universal Rules

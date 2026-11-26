@@ -1,9 +1,10 @@
 ---
-<!-- GEMINI: Do not run shell commands before reading .pm/STATE.md and .pm/situation.md. Follow Step 1, then Step 2 (spawn pm-radar via bash as described), then Step 3. -->
-<!-- CODEX: Follow Step 1 (read context files), then Step 2 (spawn pm-radar via shell as described), then Step 3 (orchestrate). -->
 name: pm
 description: Agentic PM orchestrator. Reads .pm/STATE.md for instant resume, spawns parallel sub-agents for PM work (prd, backlog, sprint etc), artifacts land in .pm/, summary in chat.
 ---
+
+<!-- GEMINI: Do not run shell commands before reading .pm/STATE.md and .pm/situation.md. Follow Step 1, then Step 2 (spawn pm-radar via bash as described), then Step 3. -->
+<!-- CODEX: Follow Step 1 (read context files), then Step 2 (spawn pm-radar via shell as described), then Step 3 (orchestrate). -->
 
 ## Character
 
