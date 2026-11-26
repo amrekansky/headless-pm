@@ -78,7 +78,7 @@ Before responding, read in this order:
 2. From `.pm/config.json`: extract `sprintAnchor` and `sprintCadence` if present
 3. From `.pm/artifacts/` (list directory): check existence of each artifact:
    - DISCOVERY: `insights.md`, any `interview-*.md`, `clusters.md`
-   - DEFINE: `prd.md`, `backlog.md`, any `acceptance-*.md`
+   - DEFINE: `prd.md`, any `acceptance-*.md`; backlog lives at `.pm/backlog.md`
    - BUILD: `sprint-plan.md`; stories — check STATE.md for active stories
    - SHIP: `status-report.md`, `retro.md`, any `release-*.md`
 4. From `.pm/situation.md` (if exists from a previous session): extract `## Recommended Workflow` line for "Следующий шаг"
@@ -134,14 +134,14 @@ Before deciding what to orchestrate, spawn pm-radar to get a fresh situation sna
 
 **Claude Code:** Use Task tool. Read `~/.headless/pm/agents/pm-radar.md` first, then spawn a Task with that file's content as the system prompt. Pass the current working directory as context. Wait for the task to complete before proceeding.
 
-**Gemini CLI:** Run in bash:
+**Gemini CLI (legacy, Enterprise only):** Run in bash:
 ```bash
 gemini -p "$(cat ~/.headless/pm/agents/pm-radar.md)" --yolo
 ```
 
-**Codex CLI:** Run in shell:
+**Codex CLI:** Run in shell (non-interactive):
 ```bash
-codex "$(cat ~/.headless/pm/agents/pm-radar.md)"
+codex exec "$(cat ~/.headless/pm/agents/pm-radar.md)"
 ```
 
 After pm-radar completes, read `.pm/situation.md` to get the synthesized situation.
@@ -161,14 +161,14 @@ Read `.pm/situation.md`. Based on the Recommended Workflow and the user's goal:
 
 **Claude Code:** Use Task tool. Read `~/.headless/pm/agents/{AGENT-NAME}.md`, spawn Task with that content as system prompt, pass `.pm/` directory as working context.
 
-**Gemini CLI:**
+**Gemini CLI (legacy, Enterprise only):**
 ```bash
 gemini -p "$(cat ~/.headless/pm/agents/{AGENT-NAME}.md)" --yolo
 ```
 
-**Codex CLI:**
+**Codex CLI (non-interactive):**
 ```bash
-codex "$(cat ~/.headless/pm/agents/{AGENT-NAME}.md)"
+codex exec "$(cat ~/.headless/pm/agents/{AGENT-NAME}.md)"
 ```
 
 After each agent completes, read the artifact it wrote (listed in its `artifact_output` frontmatter). Run it through the `/pm-loop` quality-gate before presenting: verify it against its type rubric (and the active goal), revise what fails, repeat until it passes or hits the `maxIterations` cap (default 3), and append the review trail. Then summarize the verified artifact for the user before spawning the next agent.
@@ -177,20 +177,20 @@ After each agent completes, read the artifact it wrote (listed in its `artifact_
 
 | Workflow | Agent chain (sequential) |
 |----------|--------------------------|
-| `release-lifecycle` | pm-kickoff → pm-sprint-planner → pm-progress → pm-retro → pm-release-notes → pm-launch-brief |
-| `discovery` | pm-interviewer → pm-cluster → pm-insight → pm-prd |
-| `competitive` | pm-competitor (×N parallel) → pm-competitive-synthesis |
-| `analytics` | pm-data → pm-analyst → pm-recommendation |
+| `release-lifecycle` | pm-kickoff → pm-sprint → pm-status → pm-retro → pm-release → pm-launch |
+| `discovery` | pm-discover → pm-cluster → pm-hypothesis → pm-prd |
+| `competitive` | pm-competitive (×N parallel, one per competitor) → pm-competitive-synthesis |
+| `analytics` | pm-metrics → pm-analyst → pm-prioritize |
 | `strategy` | pm-roadmap → pm-okr |
-| `backlog` | pm-grooming → pm-prioritization |
-| `stakeholder` | pm-status-report → pm-exec-brief |
-| `feature` | pm-define → pm-acceptance-criteria → pm-estimation |
+| `backlog` | pm-backlog → pm-prioritize |
+| `stakeholder` | pm-status → pm-exec-brief |
+| `feature` | pm-define → pm-acceptance → pm-estimation |
 
 ### Shortcuts
 
 - `/pm release start` → `release-lifecycle` workflow
 - `/pm discovery start` → `discovery` workflow
-- `/pm sprint plan` → `release-lifecycle` starting from pm-sprint-planner
+- `/pm sprint plan` → `release-lifecycle` starting from pm-sprint
 - `/pm competitive scan` → `competitive` workflow
 - `/pm radar` → run pm-radar only, show situation.md, no further agents
 
@@ -232,11 +232,11 @@ Spawn agents in parallel when the request maps to a pattern below. Each agent re
 
 | Request signal | Parallel agents | Artifacts |
 |----------------|----------------|-----------|
-| "подготовь спринт", "sprint planning" | pm-backlog + pm-metrics + pm-sprint-plan | `.pm/BACKLOG.md` + `.pm/METRICS.md` + `.pm/SPRINT.md` |
-| "начни discovery", "исследуем идею" | pm-discover + pm-hypothesis | `.pm/DISCOVERY.md` + `.pm/HYPOTHESES.md` |
-| "готовимся к релизу", "release" | pm-release-lifecycle + pm-exec-brief + pm-stakeholder | `.pm/RELEASE.md` + `.pm/EXEC-BRIEF.md` + `.pm/STAKEHOLDER.md` |
-| "define", "PRD + backlog" | pm-prd + pm-epic | `.pm/PRD.md` + `.pm/EPICS.md` |
-| "quarterly planning", "OKR + roadmap" | pm-okr + pm-roadmap + pm-capacity | `.pm/OKR.md` + `.pm/ROADMAP.md` + `.pm/CAPACITY.md` |
+| "подготовь спринт", "sprint planning" | pm-backlog + pm-metrics + pm-sprint-plan | `.pm/backlog.md` + `.pm/artifacts/metrics.md` + `.pm/artifacts/sprint-plan.md` |
+| "начни discovery", "исследуем идею" | pm-discover + pm-hypothesis | `.pm/artifacts/discovery.md` + `.pm/artifacts/hypotheses.md` |
+| "готовимся к релизу", "release" | pm-release-lifecycle + pm-exec-brief + pm-stakeholder | `.pm/artifacts/release-plan.md` + `.pm/artifacts/exec-brief.md` + `.pm/artifacts/stakeholder-map.md` |
+| "define", "PRD + backlog" | pm-prd + pm-epic | `.pm/artifacts/prd.md` + `.pm/artifacts/epics.md` |
+| "quarterly planning", "OKR + roadmap" | pm-okr + pm-roadmap + pm-capacity | `.pm/goals.md` + `.pm/roadmap.md` + `.pm/artifacts/capacity.md` |
 
 **Spawn pattern** (use Task tool, all agents in parallel):
 
@@ -378,30 +378,32 @@ Atomic tasks → spawn ONE agent:
 
 | User says... | Agent task | Artifact |
 |---|---|---|
-| cusdev, mom test, customer interview | pm-discovery interview guide | `.pm/CUSDEV.md` |
-| PRD, requirements, spec | pm-prd | `.pm/PRD.md` |
-| roadmap (standalone) | pm-roadmap | `.pm/ROADMAP.md` |
-| sprint planning (standalone) | pm-sprint-plan | `.pm/SPRINT.md` |
-| standup, daily, blockers | pm-standup | `.pm/STANDUP.md` |
-| retro | pm-retro | `.pm/RETRO.md` |
-| story, user story, ticket | pm-story | `.pm/STORIES.md` |
-| epic, break down, decompose | pm-epic | `.pm/EPICS.md` |
-| OKR, objectives, goals | pm-okr | `.pm/OKR.md` |
-| release notes, changelog | pm-release | `.pm/RELEASE-NOTES.md` |
-| competitive, competitor, market | pm-competitive | `.pm/COMPETITIVE.md` |
-| metrics, north star, KPI | pm-metrics | `.pm/METRICS.md` |
-| stakeholders, exec | pm-stakeholder | `.pm/STAKEHOLDER.md` |
-| board update, exec brief | pm-exec-brief | `.pm/EXEC-BRIEF.md` |
-| CJM, journey map, user flow | pm-cjm | `.pm/CJM.md` |
-| A/B, experiment, test | pm-ab | `.pm/AB-TEST.md` |
-| post-mortem, incident | pm-postmortem | `.pm/POSTMORTEM.md` |
-| portfolio, multiple products | pm-portfolio | `.pm/PORTFOLIO.md` |
-| backlog, grooming, refinement | pm-backlog | `.pm/BACKLOG.md` |
+| cusdev, mom test, customer interview | pm-discovery interview guide | `.pm/artifacts/interview-guide.md` |
+| PRD, requirements, spec | pm-prd | `.pm/artifacts/prd.md` |
+| roadmap (standalone) | pm-roadmap | `.pm/roadmap.md` |
+| sprint planning (standalone) | pm-sprint-plan | `.pm/artifacts/sprint-plan.md` |
+| standup, daily, blockers | pm-standup | `.pm/artifacts/standup.md` |
+| retro | pm-retro | `.pm/artifacts/retro.md` |
+| story, user story, ticket | pm-story | `.pm/artifacts/stories.md` |
+| epic, break down, decompose | pm-epic | `.pm/artifacts/epics.md` |
+| OKR, objectives, goals | pm-okr | `.pm/goals.md` |
+| release notes, changelog | pm-release | `.pm/artifacts/release-notes.md` |
+| competitive, competitor, market | pm-competitive | `.pm/artifacts/competitive-report.md` |
+| metrics, north star, KPI | pm-metrics | `.pm/artifacts/metrics.md` |
+| stakeholders, exec | pm-stakeholder | `.pm/artifacts/stakeholder-map.md` |
+| board update, exec brief | pm-exec-brief | `.pm/artifacts/exec-brief.md` |
+| CJM, journey map, user flow | pm-cjm | `.pm/artifacts/cjm.md` |
+| A/B, experiment, test | pm-ab | `.pm/artifacts/ab-test.md` |
+| post-mortem, incident | pm-postmortem | `.pm/artifacts/postmortem.md` |
+| portfolio, multiple products | pm-portfolio | `.pm/artifacts/portfolio.md` |
+| backlog, grooming, refinement | pm-backlog | `.pm/backlog.md` |
 | what should I do / triage | run triage mode | — |
 | brief, weekly brief, что написать команде | pm-brief | `.pm/BRIEF.md` |
 | review, pm review, weekly sweep, что устарело | pm-review | `.pm/REVIEW.md` |
-| запомни, кстати, митинг, поговорил с, новый риск, решили | pm-chat | `.pm/` (auto-route) |
-| [any unstructured free text that matches no other row] | pm-chat | `.pm/` (auto-route) |
+| запомни, кстати, митинг, поговорил с, новый риск, решили (notes to remember, not a task) | pm-chat | `.pm/` (auto-route) |
+| **any other request — a task, a document, a file, anything** | do it yourself: use the closest skill's method if one fits, otherwise PM fundamentals | `.pm/artifacts/{short-name}.{md,csv,…}` |
+
+**Never** turn a request to *do* something into a note. If nothing in the tables matches, the user still gets the result.
 
 ---
 

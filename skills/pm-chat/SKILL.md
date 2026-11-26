@@ -35,11 +35,7 @@ One-shot capture: write anything and the skill routes it to the right `.pm/` fil
 ls .pm/ 2>/dev/null
 ```
 
-If `.pm/` is not found, output exactly:
-```
-PM workspace not found. Run `npx headless-pm install` first.
-```
-Then stop.
+If `.pm/` is not found, create it with empty `decisions.md`, `risks.md`, `open-questions.md` and a `stakeholders/` folder, say in one line that you started a workspace here, and continue. Never stop the user for a missing folder.
 
 ---
 
