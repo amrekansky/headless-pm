@@ -839,3 +839,23 @@ test('text inside a multi-line string in Codex settings is not mistaken for an a
     assert.equal(parsed.notes, '[agents.pm-kickoff]\n')
   })
 })
+
+test('Codex settings are replaced in one step and the original is kept once in backups', async () => {
+  const { installMcpServers } = await import('../lib/installer.js')
+  await withHome(async home => {
+    const codex = join(home, '.codex')
+    await mkdir(codex, { recursive: true })
+    const cfgPath = join(codex, 'config.toml')
+    await writeFile(cfgPath, 'model = "o3"\n')
+    await quiet(() => installSkills(null, ['codex']))
+    const keep = join(home, '.headless', 'pm', 'backups', 'codex-config-original.toml')
+    assert.equal(await readFile(keep, 'utf8'), 'model = "o3"\n')
+    await writeFile(cfgPath, (await readFile(cfgPath, 'utf8')).replace('o3', 'o4'))
+    await quiet(() => installSkills(null, ['codex']))
+    await quiet(() => installMcpServers(['linear'], ['codex']))
+    assert.equal(await readFile(keep, 'utf8'), 'model = "o3"\n', 'the first copy is never overwritten')
+    const cfg = await readFile(cfgPath, 'utf8')
+    assert.ok(cfg.includes('model = "o4"') && cfg.includes('[mcp.linear]'))
+    assert.deepEqual((await readdir(codex)).filter(f => f.includes('.tmp')), [])
+  })
+})
