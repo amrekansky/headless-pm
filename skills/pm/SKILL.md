@@ -55,12 +55,12 @@ When no playbook fits, or the user does something their own way:
 
 ## Adapting to the user
 
-`~/.headless/pm/profile.md` (or `.pm/profile.md` for one project) keeps the user's working style. Create it from `templates/profile.md` the first time you learn something stable; then edit it in place. Keep it under 40 lines.
+`~/.headless/pm/profile.md` (or `.pm/profile.md` for one project) keeps the user's working style. Create it from `templates/profile.md` the first time you learn something stable, keeping the template's sections (fill what you know, leave the rest as is); then edit it in place. Keep it under 40 lines. Record the product domain only when the user works on it repeatedly, not from a single request.
 
 - Write when the user states a preference ("пиши коротко", "we use Linear", "tables, not lists"), corrects the same thing twice, or speaks clearly in a tone they want back (slang, short, formal).
 - Store: language, tone and level of detail; domain, product, company type, glossary; tools and formats (Jira or Linear, CSV delimiter, doc templates); recurring corrections.
 - Never store: passwords, tokens, keys, contacts, personal data about the user or others beyond work style, or one-off task details.
-- Update quietly. Mention it only if the user asks or explicitly said "remember".
+- Update quietly: do not announce profile changes in your reply. Mention them only if the user asks or explicitly said "remember" / "запомни".
 
 ## Rules
 
