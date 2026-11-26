@@ -743,3 +743,22 @@ test('a skill from another tool in the shared ~/.agents/skills folder survives a
     assert.ok(!left.includes('strategy'), 'an old copy of ours should still go')
   })
 })
+
+test('an old separate skill folder is moved to backups with the user\'s own files, not deleted', async () => {
+  const { cleanupRemovedSkills } = await import('../lib/installer.js')
+  await withHome(async home => {
+    const pm = join(home, '.headless', 'pm')
+    await mkdir(pm, { recursive: true })
+    await writeFile(join(pm, 'installed-skills.json'), JSON.stringify(['pm', 'strategy']))
+    const old = join(home, '.claude', 'skills', 'strategy')
+    await mkdir(old, { recursive: true })
+    await writeFile(join(old, 'SKILL.md'), OLD_SKILL_UNIVERSAL)
+    await writeFile(join(old, 'my-notes.md'), 'my notes')
+    await quiet(() => cleanupRemovedSkills())
+    await assert.rejects(access(old))
+    const kept = (await readdir(join(pm, 'backups'), { recursive: true }))
+      .filter(p => p.endsWith(join('claude', 'strategy', 'my-notes.md')))
+    assert.equal(kept.length, 1, 'user notes should be in backups')
+    assert.equal(await readFile(join(pm, 'backups', kept[0]), 'utf8'), 'my notes')
+  })
+})
