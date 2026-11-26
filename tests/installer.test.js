@@ -90,6 +90,34 @@ test('pm SKILL.md routes through the index, learns, and adapts', async () => {
   assert.ok(desc.length <= 1024, `description too long: ${desc.length}`)
 })
 
+test('pm SKILL.md makes learning concrete: learned index first, templates, corrections, profile limits', async () => {
+  const content = await readFile(new URL('SKILL.md', repoPm), 'utf8')
+  assert.ok(content.split('\n').length < 170, 'SKILL.md should stay compact')
+  const step3 = content.slice(content.indexOf('3. **Pick the method.**'), content.indexOf('4. **Ask only'))
+  assert.ok(step3.indexOf('~/.headless/pm/learned/INDEX.md') >= 0, 'step 3 should read learned/INDEX.md')
+  assert.ok(step3.indexOf('~/.headless/pm/learned/INDEX.md') < step3.indexOf('`INDEX.md`'), 'learned index comes before the base index')
+  for (const s of ['templates/learned-playbook.md', 'templates/profile.md', 'learned: YYYY-MM-DD',
+    'source: research|user|correction', 'based_on:', '.pm/playbooks/', 'Never store', 'Never edit files in this skill folder']) {
+    assert.ok(content.includes(s), `SKILL.md should mention ${s}`)
+  }
+  assert.ok(!content.includes('ё'), 'no letter yo')
+})
+
+test('learning templates ship with the skill and stay out of the playbook index', async () => {
+  const lp = await readFile(new URL('templates/learned-playbook.md', repoPm), 'utf8')
+  for (const k of ['name:', 'description:', 'learned:', 'source:', 'based_on:']) assert.ok(lp.includes(k), `template lacks ${k}`)
+  await access(new URL('templates/profile.md', repoPm), constants.F_OK)
+  const index = await readFile(new URL('INDEX.md', repoPm), 'utf8')
+  assert.ok(!index.includes('learned-playbook') && !index.includes('`profile`'), 'templates must not be listed as playbooks')
+  const { installSkills: install } = await import('../lib/installer.js')
+  await withHome(async home => {
+    await quiet(() => install(null, ['claude']))
+    for (const t of ['learned-playbook.md', 'profile.md']) {
+      await access(join(home, '.claude', 'skills', 'pm', 'templates', t), constants.F_OK)
+    }
+  })
+})
+
 test('INDEX.md is in sync with playbooks/', async () => {
   const { buildIndex } = await import('../scripts/build-index.js')
   const onDisk = await readFile(new URL('INDEX.md', repoPm), 'utf8')
