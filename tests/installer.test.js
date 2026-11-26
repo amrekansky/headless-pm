@@ -481,3 +481,244 @@ test('install without a manifest removes old copies that look like ours, keeps s
   assert.ok(!entries.includes('pm-roadmap'), 'old headless-pm copy should go')
   assert.ok(entries.includes('strategy'), 'user skill with a legacy name must stay')
 })
+
+// --- regression: user data and valid Codex output ---
+const { execFileSync } = await import('node:child_process')
+const { createHash: hashOf } = await import('node:crypto')
+const shaOf = s => hashOf('sha256').update(s).digest('hex')
+
+let hasTomllib = true
+try { execFileSync('python3', ['-c', 'import tomllib'], { stdio: 'ignore' }) } catch { hasTomllib = false }
+// Parse TOML with Python's tomllib; returns the parsed object or throws with the parser message.
+const parseToml = text => JSON.parse(execFileSync('python3', ['-c',
+  'import sys,tomllib,json; print(json.dumps(tomllib.loads(sys.stdin.read())))'],
+  { input: text, stdio: ['pipe', 'pipe', 'pipe'] }).toString())
+
+// Run fn with a fresh, empty HOME so earlier tests do not leak state.
+async function withHome(fn) {
+  const prev = process.env.HOME
+  const home = await mkdtemp(join(tmpdir(), 'headless-pm-home-'))
+  process.env.HOME = home
+  try { return await fn(home) } finally {
+    process.env.HOME = prev
+    await rm(home, { recursive: true, force: true })
+  }
+}
+const quiet = async fn => { const l = console.log; console.log = () => {}; try { return await fn() } finally { console.log = l } }
+
+test('Codex agent text keeps apostrophes as written and stays valid TOML', { skip: !hasTomllib && 'python3 tomllib missing' }, async () => {
+  const { convertForCodexAgent } = await import('../lib/converters.js')
+  const body = "Don't guess. Quote it like '''this''' or ''that''.\nPath C:\\tmp and \"quotes\".\n"
+  const out = convertForCodexAgent(`---\nname: pm-x\ndescription: Says "hi" \\ bye\n---\n${body}`)
+  const parsed = parseToml(out)
+  assert.equal(parsed.name, 'pm-x')
+  assert.equal(parsed.description, 'Says "hi" \\ bye')
+  assert.ok(parsed.developer_instructions.includes(body), `got ${JSON.stringify(parsed.developer_instructions)}`)
+})
+
+test('every installed Codex agent parses and carries its playbook text unchanged', { skip: !hasTomllib && 'python3 tomllib missing' }, async () => {
+  await withHome(async home => {
+    await quiet(() => installSkills(null, ['codex']))
+    const dir = join(home, '.codex', 'agents')
+    const files = await readdir(dir)
+    assert.ok(files.length > 10)
+    for (const f of files) {
+      const parsed = parseToml(await readFile(join(dir, f), 'utf8'))
+      const raw = await readFile(new URL(`playbooks/${f.replace(/\.toml$/, '.md')}`, repoPm), 'utf8')
+      const body = raw.replace(/^---\n[\s\S]*?\n---\n/, '').replace(/CLAUDE\.md/g, 'AGENTS.md').trim()
+      assert.ok(parsed.developer_instructions.includes(body), `${f}: instructions differ from playbook`)
+    }
+  })
+})
+
+test('a retired file the user edited is backed up before it is removed', async () => {
+  await withHome(async home => {
+    await quiet(() => installSkills(null, ['claude']))
+    const mf = join(home, '.headless', 'pm', 'installed-skills.json')
+    const m = JSON.parse(await readFile(mf, 'utf8'))
+    const old = join(home, '.claude', 'skills', 'pm', 'playbooks', 'old-thing.md')
+    await writeFile(old, 'my edited version')
+    m.files['claude/pm/playbooks/old-thing.md'] = shaOf('what we shipped')
+    await writeFile(mf, JSON.stringify(m))
+    await quiet(() => installSkills(null, ['claude']))
+    await assert.rejects(access(old))
+    const backups = await readdir(join(home, '.headless', 'pm', 'backups'))
+    const hit = backups.find(b => b.startsWith('claude__pm__playbooks__old-thing.md-'))
+    assert.ok(hit, `got ${backups}`)
+    assert.equal(await readFile(join(home, '.headless', 'pm', 'backups', hit), 'utf8'), 'my edited version')
+  })
+})
+
+test('an old skill.md is kept as a backup and SKILL.md is present after install', async () => {
+  await withHome(async home => {
+    const dir = join(home, '.claude', 'skills', 'pm')
+    await mkdir(dir, { recursive: true })
+    await writeFile(join(dir, 'skill.md'), 'old pm with my notes')
+    await quiet(() => installSkills(null, ['claude']))
+    const names = await readdir(dir)
+    assert.ok(names.includes('SKILL.md'), `got ${names}`)
+    assert.ok(!names.includes('skill.md'))
+    const all = await readdir(join(home, '.headless', 'pm', 'backups'), { recursive: true })
+    assert.ok(all.some(b => b.includes('skill.md')), `got ${all}`)
+  })
+})
+
+test('a recorded name that differs only by letter case never deletes a shipped file', async () => {
+  await withHome(async home => {
+    await quiet(() => installSkills(null, ['claude']))
+    const mf = join(home, '.headless', 'pm', 'installed-skills.json')
+    const m = JSON.parse(await readFile(mf, 'utf8'))
+    m.files['claude/pm/skill.md'] = shaOf('x')
+    m.files['claude/pm/playbooks/PM-PRD.md'] = shaOf('y')
+    await writeFile(mf, JSON.stringify(m))
+    await quiet(() => installSkills(null, ['claude']))
+    const dir = join(home, '.claude', 'skills', 'pm')
+    assert.ok((await readdir(dir)).includes('SKILL.md'))
+    assert.ok((await readdir(join(dir, 'playbooks'))).includes('pm-prd.md'))
+  })
+})
+
+const countLines = (text, s) => text.split('\n').filter(l => l === s).length
+
+test('repeated installs keep Codex settings valid with one block and no duplicate agents', { skip: !hasTomllib && 'python3 tomllib missing' }, async () => {
+  await withHome(async home => {
+    const cfgPath = join(home, '.codex', 'config.toml')
+    await mkdir(join(home, '.codex'), { recursive: true })
+    const user = 'model = "o3"\n\n[mcp_servers.x]\ncommand = "y"\n\n[agents.pm-radar]\ndescription = "mine"\nconfig_file = "/tmp/mine.toml"\n'
+    await writeFile(cfgPath, user)
+    await quiet(() => installSkills(null, ['codex']))
+    await quiet(() => installSkills(null, ['codex']))
+    let cfg = await readFile(cfgPath, 'utf8')
+    assert.equal(countLines(cfg, '# headless-pm agents START'), 1)
+    assert.equal(countLines(cfg, '# headless-pm agents END'), 1)
+    const parsed = parseToml(cfg)
+    assert.equal(parsed.model, 'o3')
+    assert.equal(parsed.mcp_servers.x.command, 'y')
+    assert.equal(parsed.agents['pm-radar'].description, 'mine')
+    assert.ok(parsed.agents['pm-kickoff'], 'our other agents are registered')
+
+    // An interrupted earlier write: START without END, no trailing newline
+    await writeFile(cfgPath, 'model = "o3"\n\n# headless-pm agents START\n[agents.pm-kickoff]\ndescription = "x"')
+    await quiet(() => installSkills(null, ['codex']))
+    cfg = await readFile(cfgPath, 'utf8')
+    assert.equal(countLines(cfg, '# headless-pm agents START'), 1)
+    parseToml(cfg)
+
+    // Our block at the very top of the file
+    const block = cfg.slice(cfg.indexOf('# headless-pm agents START'))
+    await writeFile(cfgPath, block + '\n[mcp_servers.z]\ncommand = "w"\n')
+    await quiet(() => installSkills(null, ['codex']))
+    cfg = await readFile(cfgPath, 'utf8')
+    assert.equal(countLines(cfg, '# headless-pm agents START'), 1)
+    assert.equal(parseToml(cfg).mcp_servers.z.command, 'w')
+  })
+})
+
+test('a retired Codex agent the user edited is backed up before removal', async () => {
+  await withHome(async home => {
+    await quiet(() => installSkills(null, ['codex']))
+    const mf = join(home, '.headless', 'pm', 'installed-skills.json')
+    const m = JSON.parse(await readFile(mf, 'utf8'))
+    m.codexAgents.push('pm-gone')
+    m.files['codex-agents/pm-gone'] = shaOf('what we shipped')
+    await writeFile(mf, JSON.stringify(m))
+    const gone = join(home, '.codex', 'agents', 'pm-gone.toml')
+    await writeFile(gone, 'name = "my edit"\n')
+    await quiet(() => installSkills(null, ['codex']))
+    await assert.rejects(access(gone))
+    const backups = await readdir(join(home, '.headless', 'pm', 'backups'))
+    assert.ok(backups.some(b => b.startsWith('codex-agents__pm-gone-') && b.endsWith('.toml')), `got ${backups}`)
+  })
+})
+
+test('install and cleanup never touch learned playbooks, the profile or backups', async () => {
+  const { cleanupRemovedSkills } = await import('../lib/installer.js')
+  await withHome(async home => {
+    const pm = join(home, '.headless', 'pm')
+    await mkdir(join(pm, 'learned'), { recursive: true })
+    await mkdir(join(pm, 'backups'), { recursive: true })
+    await writeFile(join(pm, 'learned', 'strategy.md'), 'mine')
+    await writeFile(join(pm, 'learned', 'pm-prd.md'), 'mine')
+    await writeFile(join(pm, 'profile.md'), 'me')
+    await writeFile(join(pm, 'backups', 'keep.md'), 'old')
+    await quiet(async () => {
+      await installTools()
+      await installSkills(null, ['claude', 'codex', 'antigravity'])
+      await cleanupRemovedSkills()
+    })
+    for (const f of ['learned/strategy.md', 'learned/pm-prd.md', 'profile.md', 'backups/keep.md']) {
+      await access(join(pm, f), constants.F_OK)
+    }
+  })
+})
+
+// Shapes of old headless-pm skill files as they shipped (frontmatter, header, rules)
+const OLD_SKILL_UNIVERSAL = '---\nname: strategy\ndescription: Strategy PM subagent.\nagent: true\n---\n\n## Universal Rules\n- Respond in the same language the user writes in\n'
+const OLD_SKILL_EARLY = '---\nname: pm-prd\ndescription: Write a complete PRD.\nmcp_output:\n  primary: notion\n  fallback: confluence\n---\n\n# /pm-prd\n'
+
+test('cleanup without a manifest keeps user skills that only mention .pm/ or headless-pm, removes old copies of ours', async () => {
+  const { cleanupRemovedSkills } = await import('../lib/installer.js')
+  await withHome(async home => {
+    const skills = join(home, '.claude', 'skills')
+    const put = async (name, file, text) => { await mkdir(join(skills, name), { recursive: true }); await writeFile(join(skills, name, file), text) }
+    await put('strategy', 'SKILL.md', '---\nname: strategy\n---\nMy strategy notes live in the .pm/ folder.\n')
+    await put('analytics', 'SKILL.md', '---\nname: analytics\n---\nI tried headless-pm once; this one is mine.\n')
+    await put('discovery', 'skill.md', OLD_SKILL_UNIVERSAL)
+    await put('pm-prd', 'skill.md', OLD_SKILL_EARLY)
+    await quiet(() => cleanupRemovedSkills())
+    const left = await readdir(skills)
+    assert.ok(left.includes('strategy'), 'user skill mentioning .pm/ must stay')
+    assert.ok(left.includes('analytics'), 'user skill mentioning headless-pm must stay')
+    assert.ok(!left.includes('discovery'), 'old copy with our rules block should go')
+    assert.ok(!left.includes('pm-prd'), 'early old copy should go')
+  })
+})
+
+test('workflow commands for Codex use the installed path, not the current folder', async () => {
+  const skill = await readFile(new URL('SKILL.md', repoPm), 'utf8')
+  const dash = await readFile(new URL('playbooks/dashboard.md', repoPm), 'utf8')
+  for (const [name, text] of [['SKILL.md', skill], ['dashboard.md', dash]]) {
+    assert.ok(!/\$\(cat playbooks\//.test(text), `${name}: relative playbook path in a shell command`)
+    assert.ok(!text.includes('<path-to-playbook>'), `${name}: unresolved placeholder`)
+  }
+  assert.ok(dash.includes('~/.agents/skills/pm/playbooks/'), 'dashboard should name the installed Codex path')
+})
+
+test('the old assistant note is removed from every assistant config, even one no longer on PATH', async () => {
+  const { CONTEXT_BLOCK } = await import('../lib/installer.js')
+  await withHome(async home => {
+    await mkdir(join(home, '.gemini'), { recursive: true })
+    await writeFile(join(home, '.gemini', 'GEMINI.md'), `# mine${CONTEXT_BLOCK}`)
+    await quiet(() => installSkills(null, ['claude']))
+    assert.equal(await readFile(join(home, '.gemini', 'GEMINI.md'), 'utf8'), '# mine')
+  })
+})
+
+test('MCP setup never writes Gemini CLI settings', async () => {
+  const { installMcpServers } = await import('../lib/installer.js')
+  await withHome(async home => {
+    await quiet(() => installMcpServers(['linear'], ['gemini']))
+    await assert.rejects(access(join(home, '.gemini', 'settings.json')))
+  })
+})
+
+test('backups keep the original file extension', async () => {
+  const { backupFileName } = await import('../lib/installer.js')
+  assert.equal(backupFileName('codex-agents/pm-radar', 'S', '.toml'), 'codex-agents__pm-radar-S.toml')
+  assert.equal(backupFileName('claude/pm/playbooks/pm-prd.md', 'S'), 'claude__pm__playbooks__pm-prd.md-S.md')
+  assert.equal(backupFileName('claude/pm/data.csv', 'S'), 'claude__pm__data.csv-S.csv')
+})
+
+test('an old Codex agent for pm itself is removed, a user file with that name stays', async () => {
+  const { cleanupRemovedSkills } = await import('../lib/installer.js')
+  await withHome(async home => {
+    const dir = join(home, '.codex', 'agents')
+    await mkdir(dir, { recursive: true })
+    await writeFile(join(dir, 'pm.toml'), "name = \"pm\"\ndeveloper_instructions = '''\nRead ~/.headless/pm/agents/pm-radar.md\n'''\n")
+    await quiet(() => cleanupRemovedSkills())
+    await assert.rejects(access(join(dir, 'pm.toml')))
+    await writeFile(join(dir, 'pm.toml'), 'name = "pm"\ndescription = "my own"\n')
+    await quiet(() => cleanupRemovedSkills())
+    await access(join(dir, 'pm.toml'), constants.F_OK)
+  })
+})
