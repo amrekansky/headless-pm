@@ -28,11 +28,7 @@ Runs an artifact through `verify → revise → re-verify` until it passes its r
 ls .pm/artifacts/ 2>/dev/null
 ```
 
-If `.pm/` is not found, output exactly:
-```
-PM workspace not found. Run `npx headless-pm install` first.
-```
-Then stop.
+If `.pm/` is not found, still verify the file the user pointed at (or the artifact just produced in this chat) and append the review trail to that file. The workspace is optional for a quality check.
 
 ## Config
 - `maxIterations` — safety cap, default **3**. A clean first pass stops at iteration 1.

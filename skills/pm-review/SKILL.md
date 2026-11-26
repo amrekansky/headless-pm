@@ -24,11 +24,7 @@ Sweeps all `.pm/` files for stale or overdue items and proposes updates.
 ls .pm/ 2>/dev/null
 ```
 
-If `.pm/` is not found, output exactly:
-```
-PM workspace not found. Run `npx headless-pm install` first.
-```
-Then stop.
+If `.pm/` is not found, say in one line that there is nothing saved to review yet and that the workspace fills up as you work (any request creates it). Then offer to start on what the user is working on now.
 
 ---
 

@@ -29,11 +29,7 @@ Turns `.pm/goals.md` from a static file into a layer you can set, keep current, 
 ls .pm/ 2>/dev/null
 ```
 
-If `.pm/` is not found, output exactly:
-```
-PM workspace not found. Run `npx headless-pm install` first.
-```
-Then stop.
+If `.pm/` is not found, create it and an empty `.pm/goals.md`, say in one line that you started a workspace here, and continue.
 
 ## goals.md schema
 
