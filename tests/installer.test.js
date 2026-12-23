@@ -35,28 +35,15 @@ test('installTools creates ~/.headless/pm/ directory', async () => {
   })
 })
 
-test('installTools copies pm-interview-prep and pm-sprint-brief', async () => {
+test('installTools removes the old shell tools', async () => {
   await withHome(async home => {
+    const pm = join(home, '.headless', 'pm')
+    for (const t of ['pm-interview-prep', 'pm-sprint-brief', 'pm-feedback-cluster'])
+      await mkdir(join(pm, t), { recursive: true })
     await installTools()
-    const tools = await readdir(join(home, '.headless', 'pm'))
-    assert.ok(tools.includes('pm-interview-prep'))
-    assert.ok(tools.includes('pm-sprint-brief'))
-  })
-})
-
-test('installTools copies pm-feedback-cluster', async () => {
-  await withHome(async home => {
-    await installTools()
-    const tools = await readdir(join(home, '.headless', 'pm'))
-    assert.ok(tools.includes('pm-feedback-cluster'))
-  })
-})
-
-test('run.sh in free tools is executable', async () => {
-  await withHome(async home => {
-    await installTools()
-    const runSh = join(home, '.headless', 'pm', 'pm-interview-prep', 'run.sh')
-    await access(runSh, constants.X_OK)
+    const entries = await readdir(pm)
+    for (const t of ['pm-interview-prep', 'pm-sprint-brief', 'pm-feedback-cluster'])
+      assert.ok(!entries.includes(t), `${t} should be removed`)
   })
 })
 

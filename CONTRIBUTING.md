@@ -33,7 +33,6 @@ skills/pm/              — the one skill users install
   templates/            — profile, learned playbook, project dashboard HTML
 bin/cli.js              — install, update, list, init
 lib/installer.js        — copies skills/pm into Claude Code, Codex and Antigravity, with backups
-tools/free/             — small shell tools
 scripts/                — build-index.js (INDEX.md), build-web-zip.sh (zip for Claude web)
 docs/                   — install guides and examples
 ```

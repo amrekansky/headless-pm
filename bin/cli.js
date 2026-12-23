@@ -3,8 +3,6 @@ import { Command } from 'commander'
 import {
   installTools,
   installSkills,
-  printToolSummary,
-  printPathInstructions,
   detectCLIs,
   installPrerequisiteSkills,
   cleanupRemovedSkills,
@@ -47,10 +45,8 @@ program
 
 program
   .command('install')
-  .description('Install tools and skills')
-  .option('--tools-only', 'Install tools only, skip skills')
-  .option('--skills-only', 'Install skills only, skip tools')
-  .action(async (opts) => {
+  .description('Install the pm skill')
+  .action(async () => {
     await checkForUpdates()
     console.log('Installing Headless PM...\n')
 
@@ -61,22 +57,10 @@ program
     console.log(`Detected CLIs: ${cliLine}\n`)
 
     try {
-      if (!opts.skillsOnly) {
-        console.log('Installing tools → ~/.headless/pm/')
-        await installTools()
-        console.log('  ✓ pm-interview-prep')
-        console.log('  ✓ pm-sprint-brief')
-        console.log('  ✓ pm-feedback-cluster')
-      }
-      if (!opts.toolsOnly) {
-        await installSkills(null, detectedCLIs)
-        await cleanupRemovedSkills(detectedCLIs)
-        await installPrerequisiteSkills()
-      }
-      if (!opts.skillsOnly) {
-        printToolSummary()
-        printPathInstructions()
-      }
+      await installTools()
+      await installSkills(null, detectedCLIs)
+      await cleanupRemovedSkills(detectedCLIs)
+      await installPrerequisiteSkills()
       await installStatusline(detectedCLIs)
       printInstallNextSteps()
     } catch (err) {
@@ -87,32 +71,24 @@ program
 
 program
   .command('list')
-  .description('List installed tools and skills')
+  .description('Show what is installed')
   .action(async () => {
-    const pmDir = join(homedir(), '.headless', 'pm')
     const skillsDir = join(homedir(), '.claude', 'skills')
 
     await checkForUpdates()
     try {
-      const tools = await readdir(pmDir)
-      console.log('Installed tools (~/.headless/pm/):')
-      for (const t of tools) console.log(`  ${t}`)
-    } catch {
-      console.log('No tools installed. Run: npx headless-pm install')
-    }
-
-    try {
       const skills = await readdir(skillsDir)
       if (skills.includes('pm')) {
         const playbooks = await readdir(join(skillsDir, 'pm', 'playbooks')).catch(() => [])
-        console.log(`\npm skill installed (~/.claude/skills/pm): ${playbooks.filter(f => !f.endsWith('.template.md')).length} playbooks`)
+        console.log(`pm skill installed (~/.claude/skills/pm): ${playbooks.filter(f => !f.endsWith('.template.md')).length} playbooks`)
       }
-    } catch { /* skills dir missing */ }
+      else console.log('pm is not installed. Run: npx github:amrekansky/headless-pm install')
+    } catch { console.log('pm is not installed. Run: npx github:amrekansky/headless-pm install') }
   })
 
 program
   .command('update')
-  .description('Update tools and skills to latest version')
+  .description('Update pm to the latest version')
   .action(async () => {
     const detectedCLIs = await detectCLIs()
     console.log('Updating Headless PM...\n')
