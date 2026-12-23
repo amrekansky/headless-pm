@@ -1,6 +1,6 @@
 # headless-pm
 
-![headless-pm](./banner.svg)
+![pm — product and project manager in your AI chat: No Hard Feelings, Only Hard Skills.](./banner.webp)
 
 [![Release](https://img.shields.io/github/v/release/amrekansky/headless-pm)](https://github.com/amrekansky/headless-pm/releases)
 [![License: FSL-1.1-MIT](https://img.shields.io/badge/License-FSL--1.1--MIT-blue.svg)](LICENSE)
