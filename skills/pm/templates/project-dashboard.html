@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project dashboard</title>
+<style>
+:root{--bg:#0b0d10;--panel:#12161b;--panel2:#0f1318;--line:#232a33;--fg:#e8edf2;--mute:#8a96a3;
+  --green:#3ddc84;--amber:#ffb84d;--red:#ff6b6b;--blue:#5ab0ff;--violet:#b48cff;--pink:#ff7ac6;
+  --mono:"JetBrains Mono","SF Mono",Menlo,Consolas,monospace;--sans:-apple-system,"Segoe UI",Inter,Roboto,Arial,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--fg);font-family:var(--sans)}
+body{padding:3vh 3vw;display:flex;flex-direction:column;gap:1.6vh;min-height:100vh}
+.wrap{background:#0d1116;border:1px solid var(--line);border-radius:18px;padding:1.8vh 1.2vw;display:flex;flex-direction:column;gap:1.6vh;box-shadow:0 20px 60px -20px #3ddc8433}
+.head{display:flex;align-items:baseline;gap:1vw;flex-wrap:wrap}
+.head b{font-size:18px} .head span{color:var(--mute);font-size:13px}
+.src{margin-left:auto;font:12px var(--mono);color:var(--mute);display:flex;align-items:center;gap:8px}
+.led{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);animation:gl 1.6s ease-in-out infinite;display:inline-block}
+@keyframes gl{50%{opacity:.35}}
+/* KPI */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:.9vw}
+.k{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:1.4vh 1vw;display:flex;flex-direction:column;gap:.6vh;position:relative}
+.k h4{font:700 11px var(--mono);color:var(--mute);letter-spacing:.06em;display:flex;justify-content:space-between;align-items:center;gap:6px}
+.k .v{font:700 clamp(24px,2.4vw,36px) var(--mono)}
+.k .s{font-size:12.5px;color:var(--mute)}
+.r{color:var(--red)} .am{color:var(--amber)} .g{color:var(--green)} .b{color:var(--blue)}
+/* этапы */
+.ph{display:flex;flex-direction:column;gap:.8vh}
+.ph h4{font:700 11px var(--mono);color:var(--mute);letter-spacing:.06em;display:flex;gap:8px;align-items:center}
+.phs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.p{border:1px solid var(--line);border-radius:10px;padding:1vh .7vw;background:var(--panel);font-size:12.5px;position:relative;overflow:hidden}
+.p b{display:block;font-size:13.5px;margin-bottom:2px}
+.p span{color:var(--mute);font-size:11.5px;display:block}
+.p .fc{font:600 11px var(--mono);margin-top:4px}
+.p.done{opacity:.6} .p.done b::after{content:" ✓";color:var(--green)}
+.p.cur{border-color:var(--green);box-shadow:0 0 0 1px var(--green) inset,0 0 18px -6px var(--green)}
+.p.cur::after{content:attr(data-now);position:absolute;top:6px;right:8px;font:700 9px var(--mono);color:var(--green)}
+/* вкладки */
+.tabs{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.tabs button{font:600 13px var(--sans);color:var(--mute);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 13px;cursor:pointer}
+.tabs button.act{color:#0b0d10;background:var(--green);border-color:var(--green)}
+.tabs button.sync{border-color:#ffb84d88;color:var(--amber)} .tabs button.sync.act{background:var(--amber);color:#0b0d10}
+.legend{margin-left:auto;font-size:12px;color:var(--mute);display:flex;gap:10px;align-items:center}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.view{display:none;min-height:34vh} .view.on{display:block}
+/* гант */
+.gantt{display:flex;flex-direction:column;gap:5px;position:relative}
+.gr{display:grid;grid-template-columns:15vw 1fr 6vw;align-items:center;gap:.6vw;font-size:13px}
+.gr .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gr .nm em{font-style:normal;color:var(--mute);font-size:11.5px;margin-left:4px}
+.gt{position:relative;height:18px;background:#141a21;border-radius:5px}
+.gt i{position:absolute;top:2px;bottom:2px;border-radius:4px}
+.gt i.done{background:#3ddc8455} .gt i.work{background:var(--blue)} .gt i.todo{background:#3a4552} .gt i.late{background:var(--red)}
+.gt i.crit{box-shadow:0 0 0 2px var(--pink),0 0 10px var(--pink)}
+.gr .fl{font:600 11.5px var(--mono);text-align:right}
+.today{position:absolute;top:0;bottom:0;width:2px;background:var(--amber);box-shadow:0 0 8px var(--amber);z-index:2}
+.gr:first-child .today::after{content:attr(data-t);position:absolute;top:-16px;left:-20px;font:10px var(--mono);color:var(--amber)}
+.gt i.tail{background:repeating-linear-gradient(45deg,#ff6b6b88 0 4px,transparent 4px 8px);border:1px dashed #ff6b6b}
+.ghead{display:grid;grid-template-columns:15vw 1fr 6vw;gap:.6vw;font:10.5px var(--mono);color:var(--mute);margin-bottom:4px}
+.ghead div:nth-child(2){display:flex;justify-content:space-between}
+/* люди */
+.ppl{display:grid;grid-template-columns:repeat(3,1fr);gap:.9vw}
+.pc{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:1.4vh 1vw;display:flex;flex-direction:column;gap:.7vh}
+.pc.hot{border-color:var(--red)}
+.pc h5{font-size:15px;display:flex;justify-content:space-between}
+.pc .bar{height:10px;border-radius:5px;background:#1a2028;overflow:hidden;display:flex}
+.pc .bar i{height:100%}
+.pc ul{list-style:none;display:flex;flex-direction:column;gap:3px;font-size:12.5px;color:var(--mute)}
+.pc li.late{color:var(--red)}
+/* узкие места и вопросы */
+.list{display:flex;flex-direction:column;gap:8px}
+.it{border:1px solid var(--line);border-left:3px solid var(--amber);border-radius:0 10px 10px 0;padding:1vh .9vw;background:var(--panel);font-size:14px;display:flex;gap:1vw;align-items:center}
+.it.r{border-left-color:var(--red)} .it div{flex:1} .it em{display:block;font-style:normal;color:var(--mute);font-size:12.5px}
+.it button{font:600 12px var(--sans);padding:5px 11px;border-radius:999px;border:1px solid #3ddc8466;color:var(--green);background:none;cursor:pointer}
+.it button:hover{background:var(--green);color:#0b0d10}
+.it.done{opacity:.5} .it.done div{text-decoration:line-through} .it.done button{display:none}
+/* синк */
+.syncv{display:grid;grid-template-columns:1.1fr 1fr;gap:1vw}
+.sq{display:flex;flex-direction:column;gap:6px}
+.sq{gap:4px!important}
+.sq .si{display:flex;gap:8px;align-items:center;font-size:13px;padding:4px 10px;border:1px solid var(--line);border-radius:9px;background:var(--panel);cursor:pointer}
+.sq .si b{font:700 11px var(--mono);min-width:22px;color:var(--mute)}
+.sq .si.ok{opacity:.55} .sq .si.ok b{color:var(--green)}
+.sq .si em{font-style:normal;margin-left:auto;font:600 11px var(--mono)}
+.proto{background:#07090c;border:1px solid var(--line);border-radius:10px;padding:1.2vh .9vw;font:12.5px/1.55 var(--mono);color:#cfd8e2;white-space:pre-wrap;min-height:26vh}
+.sbtn{display:flex;gap:8px;margin-top:8px}
+.sbtn button{font:600 12.5px var(--sans);padding:6px 13px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--fg);cursor:pointer}
+.sbtn button.main{background:var(--amber);color:#0b0d10;border-color:var(--amber)}
+.foot{font-size:12px;color:var(--mute)}
+/* что внутри */
+.inside{border-top:1px dashed var(--line);padding-top:1.2vh;display:flex;flex-direction:column;gap:7px}
+.inside .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.inside .row>b{font:700 10px var(--mono);letter-spacing:.08em;color:var(--mute);min-width:86px}
+.inside .row span{font:600 11px var(--mono);padding:2px 8px;border-radius:999px;border:1px solid #b48cff44;color:#cdb6ff;background:#b48cff0d;white-space:nowrap}
+.inside .row.pr span{border-color:#3ddc8444;color:#a8f0c6;background:#3ddc840d}
+.warn{border:1px solid var(--red);background:#ff6b6b14;color:var(--red);border-radius:10px;padding:1vh 1vw;font-size:14px}
+.warn:empty{display:none}
+body{padding:2.4vh 2.4vw}
+</style>
+</head>
+<body>
+<!-- DATA: the only part to change. Fill it from the project plan; see playbooks/project-dashboard.md -->
+<script type="application/json" id="data">
+{
+  "lang": "en",
+  "project": "New branch opening",
+  "source": "plan.xlsx",
+  "updated": "2027-03-10 09:40",
+  "today": "2027-03-10",
+  "milestone": { "name": "Opening", "date": "2027-04-30" },
+  "phases": [
+    { "name": "Preparation", "start": "2027-02-01", "end": "2027-02-28", "result": "budget and premises approved" },
+    { "name": "Renovation",  "start": "2027-03-01", "end": "2027-04-05", "result": "premises ready for furniture" },
+    { "name": "Fit-out",     "start": "2027-04-06", "end": "2027-04-20", "result": "furniture, IT and till working" },
+    { "name": "Team",        "start": "2027-03-01", "end": "2027-04-20", "result": "8 people hired and trained" },
+    { "name": "Opening",     "start": "2027-04-21", "end": "2027-04-30", "result": "trial day and first customer" }
+  ],
+  "tasks": [
+    { "id": 1,  "name": "Lease agreement",        "owner": "Alex",  "start": "2027-02-01", "end": "2027-02-10", "deps": [],                              "status": "done", "phase": 0 },
+    { "id": 2,  "name": "Budget approved",        "owner": "Sam",   "start": "2027-02-05", "end": "2027-02-20", "deps": [],                              "status": "done", "phase": 0 },
+    { "id": 3,  "name": "Renovation design",      "owner": "Dana",  "start": "2027-02-15", "end": "2027-03-05", "deps": [[1, "FS"]],                     "status": "work", "phase": 1 },
+    { "id": 4,  "name": "Renovation contractor",  "owner": "Sam",   "start": "2027-02-20", "end": "2027-03-08", "deps": [[2, "FS"]],                     "status": "work", "phase": 1 },
+    { "id": 5,  "name": "Renovation works",       "owner": "Sam",   "start": "2027-03-09", "end": "2027-04-05", "deps": [[3, "FS"], [4, "FS"]],          "status": "todo", "phase": 1 },
+    { "id": 6,  "name": "Order furniture",        "owner": "Dana",  "start": "2027-03-01", "end": "2027-03-20", "deps": [[3, "SS"]],                     "status": "work", "phase": 2 },
+    { "id": 7,  "name": "Install furniture",      "owner": "Dana",  "start": "2027-04-06", "end": "2027-04-15", "deps": [[5, "FS"], [6, "FS"]],          "status": "todo", "phase": 2 },
+    { "id": 8,  "name": "IT and till",            "owner": "Tim",   "start": "2027-04-06", "end": "2027-04-18", "deps": [[5, "FS"]],                     "status": "todo", "phase": 2 },
+    { "id": 9,  "name": "Hire the team",          "owner": "Alex",  "start": "2027-03-01", "end": "2027-04-05", "deps": [],                              "status": "work", "phase": 3 },
+    { "id": 10, "name": "Train the team",         "owner": "Alex",  "start": "2027-04-06", "end": "2027-04-20", "deps": [[9, "FS"]],                     "status": "todo", "phase": 3 },
+    { "id": 11, "name": "Signage and permit",     "owner": "Sam",   "start": "2027-03-01", "end": "2027-04-10", "deps": [],                              "status": "work", "phase": 4 },
+    { "id": 12, "name": "Trial day",              "owner": "Dana",  "start": "2027-04-21", "end": "2027-04-24", "deps": [[7, "FS"], [8, "FS"], [10, "FS"]], "status": "todo", "phase": 4 },
+    { "id": 13, "name": "Opening",                "owner": "Sam",   "start": "2027-04-25", "end": "2027-04-27", "deps": [[12, "FS"], [11, "FF"]],        "status": "todo", "phase": 4 }
+  ],
+  "questions": [
+    { "text": "Bring in a second renovation contractor?", "note": "contractor not signed, task is on the critical path · Sam", "critical": true },
+    { "text": "Extra signage budget +$2,400", "note": "no permit without it · Sam", "critical": false },
+    { "text": "Open on 30.04 or move to 10.05?", "note": "depends on renovation · decide by 15.03", "critical": false }
+  ]
+}
+</script>
+
+<div class="wrap">
+  <div class="head"><b id="h-name"></b><span id="h-ms"></span>
+    <div class="src"><i class="led"></i><span id="h-src"></span></div>
+  </div>
+  <div class="warn" id="warn"></div>
+  <div class="kpis">
+    <div class="k"><h4 data-l="kPhase"></h4><div class="v" id="k-ph">—</div><div class="s" id="k-phs"></div></div>
+    <div class="k"><h4 data-l="kLate"></h4><div class="v r" id="k-late">—</div><div class="s" id="k-lates"></div></div>
+    <div class="k"><h4 data-l="kFloat"></h4><div class="v" id="k-fl">—</div><div class="s" id="k-fls"></div></div>
+    <div class="k"><h4 id="k-msh"></h4><div class="v b" id="k-ms">—</div><div class="s" data-l="kMsSub"></div></div>
+  </div>
+  <div class="ph"><h4 data-l="phases"></h4><div class="phs" id="phs"></div></div>
+  <div class="tabs" id="tabs">
+    <button class="act" data-v="gantt" data-l="tGantt"></button>
+    <button data-v="ppl" data-l="tPeople"></button>
+    <button data-v="bn" data-l="tBottle"></button>
+    <button data-v="q" data-l="tQuest"></button>
+    <button class="sync" data-v="sync" data-l="tSync"></button>
+    <div class="legend"><span><i style="background:var(--red)"></i><x data-l="lgLate"></x></span><span><i style="background:var(--blue)"></i><x data-l="lgWork"></x></span><span><i style="background:#3a4552"></i><x data-l="lgTodo"></x></span><span><i style="background:#3ddc8455"></i><x data-l="lgDone"></x></span><span><i style="box-shadow:0 0 0 2px var(--pink)"></i><x data-l="lgCrit"></x></span></div>
+  </div>
+  <div class="view on" data-view="gantt"><div class="ghead"><div data-l="gTask"></div><div id="gscale"></div><div style="text-align:right" data-l="gFloat"></div></div><div class="gantt" id="gantt"></div></div>
+  <div class="view" data-view="ppl"><div class="ppl" id="ppl"></div></div>
+  <div class="view" data-view="bn"><div class="list" id="bn"></div></div>
+  <div class="view" data-view="q"><div class="list" id="ql"></div></div>
+  <div class="view" data-view="sync"><div class="syncv"><div><div class="sq" id="sq"></div></div><div><div class="proto" id="proto"></div><div class="sbtn"><button class="main" id="copy" data-l="copy"></button><button id="reset" data-l="reset"></button></div></div></div></div>
+  <div class="inside">
+    <div class="row"><b data-l="rMethods"></b><span>Critical Path Method</span><span>Total Float</span><span>PDM · FS, SS, FF</span><span>forward / backward pass</span><span>Forecast</span><span>Theory of Constraints</span><span>Resource Load</span></div>
+    <div class="row"><b data-l="rFrames"></b><span>Stage-Gate</span><span>Milestones</span><span>Gantt</span><span>RAG status</span><span>Decision Log</span><span>Sync triage</span></div>
+    <div class="row pr"><b data-l="rPrinc"></b><span>Single Source of Truth</span><span>Management by Exception</span><span>plan vs forecast</span><span>early warning</span><span>one screen</span></div>
+  </div>
+</div>
+
+<script>
+const DATA=JSON.parse(document.getElementById('data').textContent);
+const L={
+ en:{kPhase:'CURRENT PHASE',kLate:'OVERDUE',kFloat:'CRITICAL PATH FLOAT',kMsSub:'main project milestone',phases:'PHASES AND DATES',
+  tGantt:'Gantt',tPeople:'People',tBottle:'Bottlenecks',tQuest:'Decisions needed',tSync:'⚡ Sync mode',lgLate:'overdue',lgWork:'in progress',lgTodo:'not started',lgDone:'done',lgCrit:'critical path',
+  gTask:'task · link',gFloat:'float',copy:'Copy for chat',copied:'✓ copied',reset:'Reset',rMethods:'METHODS',rFrames:'FRAMEWORKS',rPrinc:'PRINCIPLES',
+  until:'until',plan:'plan',updated:'updated',exit:'exit: ',critOf:'on the critical path: ',days:'d',threat:'milestone already at risk',canSlip:'can slip before the milestone moves',
+  forecast:'forecast',outside:'outside window',now:'NOW',open:'open',done:'done',critTag:' · critical',due:'due',holds:(n,t)=>`«${t}» blocks ${n} task${n===1?'':'s'}`,
+  holdsNote:(w,l)=>`owner ${w}; if it slips, these move: ${l}`,overload:(w,n)=>`Overload: ${w}, open tasks: ${n}`,overNote:n=>`${n} of them on the critical path; hand some over`,
+  lateCrit:t=>`«${t}» is overdue on the critical path`,lateNote:n=>`${n} days late, eats the float of the whole project`,noBn:'No bottlenecks found.',
+  decided:'✓ decided',sLate:'overdue',sCrit:'critical',sSoon:'≤ 7 days',sQ:'decision',q:'Question: ',protoHint:'Click items on the left during the meeting: the minutes build here.',
+  today:'today',sync:'Sync',floatL:'Critical path float',newDate:' → new date and who helps',ok:' → ok',cycle:'Dependency loop: ',noCycle:'',months:['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec']},
+ ru:{kPhase:'ТЕКУЩИЙ ЭТАП',kLate:'ПРОСРОЧЕНО',kFloat:'РЕЗЕРВ КРИТ. ПУТИ',kMsSub:'главная веха проекта',phases:'ЭТАПЫ И СРОКИ',
+  tGantt:'Гант',tPeople:'По людям',tBottle:'Узкие места',tQuest:'Вопросы к руководителю',tSync:'⚡ Режим синка',lgLate:'просрочено',lgWork:'в работе',lgTodo:'не начато',lgDone:'сделано',lgCrit:'критический путь',
+  gTask:'задача · связь',gFloat:'резерв',copy:'Скопировать в чат',copied:'✓ скопировано',reset:'Заново',rMethods:'МЕТОДЫ',rFrames:'ФРЕЙМВОРКИ',rPrinc:'ПРИНЦИПЫ',
+  until:'до',plan:'план',updated:'обновлено',exit:'выход: ',critOf:'из них на критическом пути: ',days:'дн',threat:'веха уже под угрозой',canSlip:'можно опоздать до сдвига вехи',
+  forecast:'прогноз',outside:'за окном',now:'СЕЙЧАС',open:'открыто',done:'сделано',critTag:' · крит. путь',due:'до',
+  holds:(n,t)=>`«${t}» держит ${n} ${n%10===1&&n%100!==11?'задачу':[2,3,4].includes(n%10)&&![12,13,14].includes(n%100)?'задачи':'задач'}`,
+  holdsNote:(w,l)=>`ответственный ${w}; сорвется она — сдвинутся ${l}`,overload:(w,n)=>`Перегрузка: ${w}, открытых задач: ${n}`,overNote:n=>`на критическом пути из них ${n}; часть стоит передать`,
+  lateCrit:t=>`«${t}» просрочена на критическом пути`,lateNote:n=>`опоздание ${n} дн. съедает резерв всего проекта`,noBn:'Узких мест нет.',
+  decided:'✓ решено',sLate:'просрочено',sCrit:'крит. путь',sSoon:'≤ 7 дней',sQ:'решение',q:'Вопрос: ',protoHint:'Нажимай пункты слева по ходу встречи — протокол соберется здесь.',
+  today:'сегодня',sync:'Синк',floatL:'Резерв крит. пути',newDate:' → новый срок и кто помогает',ok:' → ок',cycle:'Цикл в зависимостях: ',months:['янв','фев','мар','апр','май','июн','июл','авг','сен','окт','ноя','дек']}
+};
+const t=L[DATA.lang]||L.en;
+const $=id=>document.getElementById(id);
+document.documentElement.lang=DATA.lang||'en';
+document.querySelectorAll('[data-l]').forEach(e=>e.textContent=t[e.dataset.l]);
+const DAY=864e5, D=s=>new Date(s+'T00:00:00'), dd=(a,b)=>Math.round((b-a)/DAY);
+const fmt=d=>String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0');
+const TODAY=D(DATA.today), DEADLINE=D(DATA.milestone.date);
+const TY={'ОН':'FS','НН':'SS','ОО':'FF','FS':'FS','SS':'SS','FF':'FF'}, TYL=DATA.lang==='ru'?{FS:'ОН',SS:'НН',FF:'ОО'}:{FS:'FS',SS:'SS',FF:'FF'};
+const PH=DATA.phases;
+const T=DATA.tasks.map(x=>({id:x.id,n:x.name,who:x.owner||'—',s:D(x.start),e:D(x.end),dep:(x.deps||[]).map(([p,ty])=>[p,TY[ty]||'FS']),st:x.status||'todo',ph:x.phase??0}));
+const byId=Object.fromEntries(T.map(x=>[x.id,x]));
+$('h-name').textContent=DATA.project;
+$('h-ms').textContent=DATA.milestone.name.toLowerCase()+' '+fmt(DEADLINE)+'.'+DEADLINE.getFullYear();
+$('h-src').textContent=t.plan+': '+DATA.source+' · '+t.updated+' '+DATA.updated;
+$('k-msh').textContent=t.until.toUpperCase()+': '+DATA.milestone.name.toUpperCase();
+
+// checks: unknown predecessors and dependency loops
+const bad=[];T.forEach(x=>x.dep=x.dep.filter(([p])=>byId[p]?true:(bad.push(`#${x.id} → #${p}?`),false)));
+T.forEach(x=>{x.dur=dd(x.s,x.e)+1;x.late=x.st!=='done'&&x.e<TODAY;x.soon=!x.late&&x.st!=='done'&&dd(TODAY,x.e)<=7;x.succ=[]});
+T.forEach(x=>x.dep.forEach(([p,ty])=>byId[p].succ.push([x.id,ty])));
+const seen={},loop=[];
+function visit(x,path){if(seen[x.id]===2)return;if(seen[x.id]===1){loop.push([...path,x.id].join(' → '));return}
+  seen[x.id]=1;x.dep.forEach(([p])=>visit(byId[p],[...path,x.id]));seen[x.id]=2}
+T.forEach(x=>visit(x,[]));
+if(loop.length){$('warn').textContent=t.cycle+loop[0];T.forEach(x=>{x.dep=[];x.succ=[]})}
+else if(bad.length)$('warn').textContent='? '+bad.join(', ');
+
+// CPM: backward pass (late finish) by FS/SS/FF
+const LF={};
+function lf(x){if(LF[x.id])return LF[x.id];let r=DEADLINE;
+  x.succ.forEach(([sid,ty])=>{const s=byId[sid],sLF=lf(s),sLS=new Date(+sLF-(s.dur-1)*DAY);
+    const c=ty==='FS'?new Date(+sLS-DAY):ty==='SS'?new Date(+sLS+(x.dur-1)*DAY):sLF; if(c<r)r=c});
+  return LF[x.id]=r}
+// forward pass from today: forecast finish with delays
+const EF={},ES={};
+function ef(x){if(EF[x.id])return EF[x.id];
+  if(x.st==='done'){ES[x.id]=x.s;return EF[x.id]=x.e}
+  let st=x.s;
+  x.dep.forEach(([p,ty])=>{const P=byId[p];if(ty==='FS'){const c=new Date(+ef(P)+DAY);if(c>st)st=c}if(ty==='SS'){ef(P);if(ES[p]>st)st=ES[p]}});
+  if(x.st==='todo'&&st<TODAY)st=TODAY;
+  let e=new Date(+st+(x.dur-1)*DAY);
+  if(x.st==='work'&&e<TODAY)e=TODAY;
+  x.dep.forEach(([p,ty])=>{if(ty==='FF'&&ef(byId[p])>e)e=ef(byId[p])});
+  ES[x.id]=st;return EF[x.id]=e}
+T.forEach(x=>{x.fe=ef(x);x.fl=dd(x.fe,lf(x))});
+const open=T.filter(x=>x.st!=='done'), minFl=open.length?Math.min(...open.map(x=>x.fl)):0;
+T.forEach(x=>x.crit=x.st!=='done'&&x.fl===minFl);
+
+// KPI
+let cur=PH.findIndex(p=>D(p.start)<=TODAY&&TODAY<=D(p.end)); if(cur<0)cur=Math.max(0,PH.findIndex(p=>D(p.start)>TODAY));
+if(PH[cur]){$('k-ph').textContent=PH[cur].name;$('k-phs').textContent=t.exit+PH[cur].result}
+const late=T.filter(x=>x.late);
+$('k-late').textContent=late.length;$('k-lates').textContent=t.critOf+late.filter(x=>x.crit).length;
+const kf=$('k-fl');kf.textContent=(minFl>0?'+':'')+minFl+' '+t.days;kf.className='v '+(minFl<0?'r':minFl<5?'am':'g');
+$('k-fls').textContent=minFl<0?t.threat:t.canSlip;
+$('k-ms').textContent=dd(TODAY,DEADLINE)+' '+t.days;
+
+// phases + forecast
+$('phs').style.gridTemplateColumns=`repeat(${PH.length},1fr)`;
+$('phs').innerHTML=PH.map((p,i)=>{
+  const ot=T.filter(x=>x.ph===i&&x.st!=='done');const fc=ot.length?new Date(Math.max(...ot.map(x=>+x.fe))):null;
+  const done=!ot.length&&D(p.end)<TODAY;const over=fc&&fc>D(p.end);
+  return `<div class="p ${done?'done':''} ${i===cur?'cur':''}" data-now="${t.now}"><b>${p.name}</b><span>${fmt(D(p.start))}–${fmt(D(p.end))}</span><span>${p.result||''}</span>${fc?`<div class="fc ${over?'r':'g'}">${t.forecast}: ${fmt(fc)}${over?' · '+t.outside:''}</div>`:''}</div>`}).join('');
+
+// gantt: scale from the first task month to the month after the milestone
+const minS=new Date(Math.min(...T.map(x=>+x.s))), maxE=new Date(Math.max(+DEADLINE,...T.map(x=>+x.fe)));
+const G0=new Date(minS.getFullYear(),minS.getMonth(),1), G1=new Date(maxE.getFullYear(),maxE.getMonth()+1,1), span=dd(G0,G1), pos=d=>dd(G0,d)/span*100;
+const ms=[];for(let d=new Date(G0);d<=G1;d=new Date(d.getFullYear(),d.getMonth()+1,1))ms.push(t.months[d.getMonth()]);
+$('gscale').innerHTML=ms.map(m=>`<span>${m}</span>`).join('');
+const cls=x=>x.st==='done'?'done':x.late?'late':x.st==='work'?'work':'todo';
+$('gantt').innerHTML=T.map(x=>`<div class="gr"><div class="nm">${x.n}<em>${x.dep.map(([p,ty])=>TYL[ty]+'←'+p).join(' ')}</em></div><div class="gt"><i class="${cls(x)} ${x.crit?'crit':''}" style="left:${pos(x.s)}%;width:${Math.max(1.2,pos(new Date(+x.e+DAY))-pos(x.s))}%"></i>${x.fe>x.e?`<i class="tail" style="left:${pos(new Date(+x.e+DAY))}%;width:${pos(new Date(+x.fe+DAY))-pos(new Date(+x.e+DAY))}%"></i>`:''}<div class="today" data-t="${t.today}" style="left:${pos(TODAY)}%"></div></div><div class="fl ${x.st==='done'?'':x.fl<0?'r':x.crit?'am':'g'}">${x.st==='done'?'✓':(x.fl>0?'+':'')+x.fl+' '+t.days}</div></div>`).join('');
+
+// people
+const P={};T.forEach(x=>{(P[x.who]??=[]).push(x)});
+const maxOpen=Math.max(1,...Object.values(P).map(ts=>ts.filter(x=>x.st!=='done').length));
+$('ppl').innerHTML=Object.entries(P).map(([w,ts])=>{
+  const op=ts.filter(x=>x.st!=='done'),lt=op.filter(x=>x.late);const hot=op.length>=4||lt.length>=2;
+  return `<div class="pc ${hot?'hot':''}"><h5>${w}<span class="${hot?'r':'g'}">${op.length} ${t.open}</span></h5>
+  <div class="bar"><i style="width:${lt.length/maxOpen*100}%;background:var(--red)"></i><i style="width:${(op.length-lt.length)/maxOpen*100}%;background:var(--blue)"></i></div>
+  <ul>${op.map(x=>`<li class="${x.late?'late':''}">${x.n} · ${t.due} ${fmt(x.e)}${x.fe>x.e?' → '+fmt(x.fe):''}${x.crit?`<span style="color:var(--pink)">${t.critTag}</span>`:''}</li>`).join('')}</ul></div>`}).join('');
+
+// bottlenecks (TOC)
+const bn=[];
+T.filter(x=>x.st!=='done'&&x.succ.length>=2).forEach(x=>bn.push(['r',t.holds(x.succ.length,x.n),t.holdsNote(x.who,x.succ.map(s=>'«'+byId[s[0]].n+'»').join(', '))]));
+Object.entries(P).forEach(([w,ts])=>{const op=ts.filter(x=>x.st!=='done');if(op.length>=4)bn.push(['',t.overload(w,op.length),t.overNote(op.filter(x=>x.crit).length)])});
+T.filter(x=>x.late&&x.crit).forEach(x=>bn.push(['r',t.lateCrit(x.n),t.lateNote(dd(x.e,TODAY))]));
+$('bn').innerHTML=bn.length?bn.map(b=>`<div class="it ${b[0]}"><div>${b[1]}<em>${b[2]}</em></div></div>`).join(''):`<div class="it"><div>${t.noBn}</div></div>`;
+
+// decision log
+const Q=DATA.questions||[];
+$('ql').innerHTML=Q.map(q=>`<div class="it ${q.critical?'r':''}"><div>${q.text}<em>${q.note||''}</em></div><button>${t.decided}</button></div>`).join('');
+document.querySelectorAll('#ql .it button').forEach(b=>b.onclick=()=>b.parentNode.classList.add('done'));
+
+// sync triage: overdue on critical path → other overdue → critical path → due in 7 days → questions
+const order=[...T.filter(x=>x.late&&x.crit),...T.filter(x=>x.late&&!x.crit),...T.filter(x=>!x.late&&x.crit),...T.filter(x=>x.soon&&!x.crit)];
+const sq=$('sq'),proto=$('proto');let lines=[];
+function drawSync(){sq.innerHTML=[...order.map(x=>({k:'t',x})),...Q.map(q=>({k:'q',q}))].map((it,i)=>it.k==='t'
+  ?`<div class="si" data-tag="${it.x.late?'l':'o'}"><b>${i+1}</b>${it.x.n} · ${it.x.who}<em class="${it.x.late?'r':it.x.crit?'am':'b'}">${it.x.late?t.sLate:it.x.crit?t.sCrit:t.sSoon}</em></div>`
+  :`<div class="si" data-tag="o"><b>${i+1}</b>${t.q}${it.q.text}<em class="am">${t.sQ}</em></div>`).join('');
+  sq.querySelectorAll('.si').forEach(e=>e.onclick=()=>{if(e.classList.contains('ok'))return;e.classList.add('ok');e.querySelector('b').textContent='✓';
+    const txt=[...e.childNodes].filter(n=>n.nodeName!=='B'&&n.nodeName!=='EM').map(n=>n.textContent).join('').trim();
+    lines.push('— '+txt+(e.dataset.tag==='l'?t.newDate:t.ok));renderProto()});
+  proto.textContent=t.protoHint}
+function renderProto(){proto.textContent=t.sync+' '+fmt(TODAY)+' · '+DATA.project+'\n'+t.floatL+': '+minFl+' '+t.days+'\n\n'+lines.join('\n')}
+drawSync();
+$('reset').onclick=()=>{lines=[];drawSync()};
+$('copy').onclick=e=>{navigator.clipboard?.writeText(proto.textContent);e.target.textContent=t.copied;setTimeout(()=>e.target.textContent=t.copy,1400)};
+
+// tabs
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('act',x===b));
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.dataset.view===b.dataset.v))});
+</script>
+</body>
+</html>
