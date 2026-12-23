@@ -1,6 +1,6 @@
 ---
 name: dashboard
-description: Project status and orchestration — opening dashboard from .pm/, situation radar, multi-step agent chains (release, discovery, competitive, analytics, backlog, stakeholder, feature), triage of a mixed to-do list. Use when the user asks for status, "что дальше", "что делать сегодня", or a multi-step workflow.
+description: Project status and orchestration — opening dashboard from .pm/, situation radar, multi-step agent chains (release, discovery, competitive, analytics, backlog, stakeholder, feature), triage of a mixed to-do list. Use when the user asks for status, "что дальше", "что делать сегодня", or a multi-step workflow. Not for a Gantt / critical-path dashboard built from a project plan — that is project-dashboard.
 agent: false
 ---
 

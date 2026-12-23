@@ -1,6 +1,6 @@
 ---
 name: pm
-description: Product manager that does PM work on request — roadmaps, PRDs, user stories, sprint plans, Jira/Linear import files, interview guides, UAT plans, OKRs, metrics, competitive analysis, pricing, launch plans, status updates, stakeholder emails, retros, prioritization, market sizing, anything else a PM does. Use whenever the user asks for product management help or says "pm", in any language (e.g. "подготовь роадмап", "вопросы для интервью", "собери спринт", "напиши PRD"). Has 90+ classic PM playbooks, learns new ones, and adapts to the user's domain, language and style.
+description: Product manager that does PM work on request — roadmaps, PRDs, user stories, sprint plans, Jira/Linear import files, interview guides, UAT plans, OKRs, metrics, competitive analysis, pricing, launch plans, status updates, stakeholder emails, retros, prioritization, market sizing, and project management — choosing waterfall, agile or hybrid, project charters, scope statements, WBS, project budgets, risk registers, project dashboards with critical path — anything else a PM does. Use whenever the user asks for product management help or says "pm", in any language (e.g. "подготовь роадмап", "вопросы для интервью", "собери спринт", "напиши PRD", "устав проекта", "реестр рисков"). Has 90+ classic PM playbooks, learns new ones, and adapts to the user's domain, language and style.
 ---
 
 # pm — your product manager
@@ -31,6 +31,17 @@ When the user asks for status, "что дальше", "что делать се�
 - Claude Code: use the Task tool with the playbook's content as the prompt.
 - Codex: the same playbooks are installed as Codex agents, or run `codex exec "$(cat ~/.agents/skills/pm/playbooks/<name>.md)"` (an absolute path, so it works from any project folder).
 - Antigravity or a plain chat: run the steps one after another yourself.
+
+## Projects
+
+Inside a product, projects start all the time: a launch with a fixed date, a migration, an integration, a vendor implementation. When the request is about a project (fixed date, budget, sponsor, contract, several teams that must finish together), use the project playbooks. They build on each other; suggest the next one in one line, never force the chain:
+
+`project-approach` (how to run it) → `project-charter` (why, objectives, authority) → `project-scope` (in and out) → `wbs` (work packages, writes `.pm/plan.csv`) → `project-budget` (cost, reserves, cash flow) → `risk-register` (risks, owners, contingency) → `project-dashboard` (schedule, critical path, sync).
+
+Two playbooks share the word "dashboard":
+- `project-dashboard`: a project plan turned into a page with Gantt, critical path, float, phases and a sync mode. Pick it when the user mentions a plan, deadlines, a Gantt chart, a critical path or "дашборд руководителя".
+- `dashboard`: status of the `.pm/` workspace, "что дальше", multi-step chains. Pick it for status and orchestration.
+If it is unclear, ask one question with these two options.
 
 ## Learning
 

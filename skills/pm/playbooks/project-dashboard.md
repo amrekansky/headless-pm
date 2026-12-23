@@ -21,7 +21,7 @@ Turns a project plan into one HTML file that opens in a browser, works offline a
 
 ## Steps
 
-1. **Find the plan.** Look in the working folder for `*.xlsx`, `*.csv`, `plan.md` or a task list the user named. If several fit, ask which one is the master. Offer the newest as the default. Read it without changing it. For `.xlsx`, use the xlsx skill or a short Python script with openpyxl. If no plan exists, offer to draft one with the user (phases → tasks → owners → dates → links) and save it as `.pm/plan.md` first.
+1. **Find the plan.** Look first for `.pm/plan.csv` (written by the `wbs` playbook; its columns map one to one). Otherwise look in the working folder for `*.xlsx`, `*.csv`, `plan.md` or a task list the user named. If several fit, ask which one is the master. Offer the newest as the default. Read it without changing it. For `.xlsx`, use the xlsx skill or a short Python script with openpyxl. If no plan exists, offer to draft one with the user (phases → tasks → owners → dates → links) and save it as `.pm/plan.md` first.
 2. **Map the columns** to: task name, owner, start, end, predecessors with link type, status, phase. Map obvious headers silently in any language ("Ответственный" → owner, "Предшественники" → deps). Ask only about columns you cannot place, at most 3 questions, each with options and a default. Also get the main milestone (name and date) and the phases (name, window, exit result). If phases are missing, propose them from task groups.
 3. **Normalize.**
    - Dates go to `YYYY-MM-DD`.
