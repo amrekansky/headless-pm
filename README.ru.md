@@ -2,7 +2,7 @@
 
 ![headless-pm](./banner.svg)
 
-[![npm version](https://img.shields.io/npm/v/headless-pm)](https://www.npmjs.com/package/headless-pm)
+[![Release](https://img.shields.io/github/v/release/amrekansky/headless-pm)](https://github.com/amrekansky/headless-pm/releases)
 [![License: FSL-1.1-MIT](https://img.shields.io/badge/License-FSL--1.1--MIT-blue.svg)](LICENSE)
 [![GitHub stars](https://img.shields.io/github/stars/amrekansky/headless-pm)](https://github.com/amrekansky/headless-pm)
 
@@ -40,20 +40,35 @@ pm, напиши стейкхолдерам, что релиз переноси�
 
 ## Установка
 
-### Claude Code, Codex, Antigravity (терминал)
+Все ставится прямо из этого репозитория на GitHub.
 
-```bash
-npx headless-pm install
+### Проще всего: попроси ассистента
+
+Открой Claude Code, Codex или Antigravity и вставь:
+
+```
+Install the pm skill from https://github.com/amrekansky/headless-pm:
+download the repo and copy its skills/pm folder into your skills folder
+(Claude Code: ~/.claude/skills/pm, Codex: ~/.agents/skills/pm,
+Antigravity: ~/.gemini/antigravity-cli/skills/pm). Replace an older copy if there is one.
 ```
 
-Установщик сам находит Claude Code, Codex и Antigravity на компьютере и ставит `pm` в каждый. Твои файлы и скилы не трогает, а все, что заменяет, сначала сохраняет в резервную копию.
+Чтобы обновить, вставь тот же текст еще раз. Твой стиль и выученные инструкции лежат в `~/.headless/pm/`, их это не трогает.
 
-В Claude Code можно поставить и как плагин:
+### Плагин Claude Code
 
 ```
 /plugin marketplace add amrekansky/headless-pm
 /plugin install headless-pm@headless-pm
 ```
+
+### Установщик с резервными копиями (нужен Node.js 18+)
+
+```bash
+npx github:amrekansky/headless-pm install
+```
+
+Ставит `pm` во все найденные ассистенты, сохраняет копии всего, что заменяет, не трогает твои скилы и настраивает агентов Codex. Обновление: `npx github:amrekansky/headless-pm update`.
 
 ### Claude в браузере и десктопе (без терминала)
 
@@ -80,10 +95,10 @@ npx headless-pm install
 ## Команды
 
 ```bash
-npx headless-pm install     # поставить pm в Claude Code, Codex, Antigravity
-npx headless-pm update      # обновить до последней версии
-npx headless-pm list        # показать, что установлено
-npx headless-pm init        # создать .pm/ в текущей папке
+npx github:amrekansky/headless-pm install   # поставить pm в Claude Code, Codex, Antigravity
+npx github:amrekansky/headless-pm update    # обновить до последней версии
+npx github:amrekansky/headless-pm list      # показать, что установлено
+npx github:amrekansky/headless-pm init      # создать .pm/ в текущей папке
 ```
 
 ---

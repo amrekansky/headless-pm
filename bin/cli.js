@@ -25,13 +25,13 @@ async function checkForUpdates() {
   try {
     const ac = new AbortController()
     const timer = setTimeout(() => ac.abort(), 2000)
-    const res = await fetch('https://registry.npmjs.org/headless-pm/latest', { signal: ac.signal })
+    const res = await fetch('https://raw.githubusercontent.com/amrekansky/headless-pm/main/package.json', { signal: ac.signal })
     clearTimeout(timer)
     const data = await res.json()
     const latest = data.version
     if (latest && latest !== version) {
       console.log(`\n  Update available: ${version} → ${latest}`)
-      console.log('  Run: npx headless-pm update\n')
+      console.log('  Run: npx github:amrekansky/headless-pm update\n')
     }
   } catch {
     // silently ignore network errors or timeout

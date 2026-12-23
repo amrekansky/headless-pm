@@ -2,7 +2,7 @@
 
 ![headless-pm](./banner.svg)
 
-[![npm version](https://img.shields.io/npm/v/headless-pm)](https://www.npmjs.com/package/headless-pm)
+[![Release](https://img.shields.io/github/v/release/amrekansky/headless-pm)](https://github.com/amrekansky/headless-pm/releases)
 [![License: FSL-1.1-MIT](https://img.shields.io/badge/License-FSL--1.1--MIT-blue.svg)](LICENSE)
 [![GitHub stars](https://img.shields.io/github/stars/amrekansky/headless-pm)](https://github.com/amrekansky/headless-pm)
 
@@ -40,20 +40,35 @@ A prompt pack gives you templates to fill in. `pm` does the work: it reads your 
 
 ## Install
 
-### Claude Code, Codex, Antigravity (terminal)
+Everything installs straight from this GitHub repo.
 
-```bash
-npx headless-pm install
+### Easiest: ask your assistant
+
+Open Claude Code, Codex or Antigravity and paste:
+
+```
+Install the pm skill from https://github.com/amrekansky/headless-pm:
+download the repo and copy its skills/pm folder into your skills folder
+(Claude Code: ~/.claude/skills/pm, Codex: ~/.agents/skills/pm,
+Antigravity: ~/.gemini/antigravity-cli/skills/pm). Replace an older copy if there is one.
 ```
 
-The installer finds Claude Code, Codex and Antigravity on your machine and installs `pm` into each. Your own files and skills are left alone; anything it replaces is backed up first.
+To update later, paste the same text again. Your style and learned playbooks live in `~/.headless/pm/` and are not touched.
 
-Claude Code can also install it as a plugin:
+### Claude Code plugin
 
 ```
 /plugin marketplace add amrekansky/headless-pm
 /plugin install headless-pm@headless-pm
 ```
+
+### Installer with backups (needs Node.js 18+)
+
+```bash
+npx github:amrekansky/headless-pm install
+```
+
+Installs `pm` into every assistant it finds, backs up anything it replaces, leaves your own skills alone and sets up Codex agents. Update with `npx github:amrekansky/headless-pm update`.
 
 ### Claude web and desktop (no terminal)
 
@@ -79,13 +94,13 @@ Everything is plain Markdown on your machine. Updates never overwrite these file
 
 ---
 
-## CLI
+## Installer commands
 
 ```bash
-npx headless-pm install     # install pm into Claude Code, Codex, Antigravity
-npx headless-pm update      # update to the latest version
-npx headless-pm list        # show what is installed
-npx headless-pm init        # create a .pm/ workspace in the current folder
+npx github:amrekansky/headless-pm install   # install pm into Claude Code, Codex, Antigravity
+npx github:amrekansky/headless-pm update    # update to the latest version
+npx github:amrekansky/headless-pm list      # show what is installed
+npx github:amrekansky/headless-pm init      # create a .pm/ workspace in the current folder
 ```
 
 ---

@@ -10,24 +10,7 @@ Press the `Windows` key, type `PowerShell` and press Enter.
 
 All commands below are for PowerShell. Type only the command and press Enter.
 
-## 2. Check Node.js
-
-```powershell
-node -v
-npx --version
-```
-
-If you see version numbers (Node 18 or newer), you are set. If you get `is not recognized`, download the LTS installer for Windows from [nodejs.org](https://nodejs.org), run it with the default options, then close PowerShell and open it again.
-
-If `npx --version` says `running scripts is disabled on this system`, allow scripts for your user once and try again:
-
-```powershell
-Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
-```
-
-Answer `Y` when asked.
-
-## 3. Install Claude Code
+## 2. Install Claude Code
 
 ```powershell
 irm https://claude.ai/install.ps1 | iex
@@ -43,7 +26,7 @@ If it says `claude is not recognized`, the install folder is not on your PATH ye
 
 [Git for Windows](https://git-scm.com/downloads/win) is optional. Without it, Claude runs commands through PowerShell, which is enough for pm.
 
-## 4. Sign in to Claude
+## 3. Sign in to Claude
 
 ```powershell
 claude
@@ -53,23 +36,27 @@ claude
 2. `Select login method`: choose `1. Claude account with subscription` and press Enter. You need a Pro or Max plan.
 3. Your browser opens: sign in to Claude and click **Authorize**. Browser didn't open? Press `c` in PowerShell to copy the link and open it yourself.
 4. Back in PowerShell, press Enter until you see the input box.
-5. Type `/exit` and press Enter.
+5. Keep Claude open for the next step.
 
-## 5. Install pm
+## 4. Install pm
 
-```powershell
-npx headless-pm install
+Still in Claude (start it with `claude` if you closed it), paste the text below. If Claude asks whether you trust this folder, choose `Yes`.
+
+```
+Install the pm skill from https://github.com/amrekansky/headless-pm:
+download the repo and copy its skills/pm folder into ~/.claude/skills/pm.
+Replace an older copy if there is one.
 ```
 
-If it asks `Ok to proceed? (y)`, type `y` and press Enter. You should see `claude ✓` in the `Detected CLIs` line. If you see `claude —`, Claude Code is not on your PATH: go back to step 3.
+Claude may ask permission to run commands: allow them. When it says the skill is installed, type `/exit` and press Enter.
 
-## 6. Create a project folder
+## 5. Create a project folder
 
 ```powershell
 mkdir $HOME\my-product; cd $HOME\my-product
 ```
 
-## 7. Start and ask
+## 6. Start and ask
 
 ```powershell
 claude
@@ -85,7 +72,7 @@ pm, write a PRD for QR code payments
 
 Claude may ask permission to create a file: allow it. If pm asks questions, answer them.
 
-## 8. Open the result
+## 7. Open the result
 
 Open a new PowerShell window and type:
 
@@ -97,11 +84,7 @@ The folder opens. To read a `.md` file: right-click → **Open with** → **Note
 
 ## Update later
 
-```powershell
-npx headless-pm update
-```
-
-Your own files, learned playbooks and style are kept.
+Start `claude` and paste the same install text again. Your learned playbooks and style live in `~/.headless/pm/` and are kept.
 
 ---
 

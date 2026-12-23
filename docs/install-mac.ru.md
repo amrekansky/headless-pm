@@ -8,16 +8,7 @@
 
 Нажми `⌘ command` + `space`, набери `Terminal` и нажми Enter.
 
-## 2. Проверь Node.js
-
-```sh
-node -v
-npx --version
-```
-
-Видишь версии (Node 18 или новее) — все ок. Ошибка `command not found`? Скачай установщик LTS для macOS с [nodejs.org](https://nodejs.org), установи и открой новую вкладку Терминала (`⌘` + `T`).
-
-## 3. Поставь Claude Code
+## 2. Поставь Claude Code
 
 Нужна macOS 13 или новее.
 
@@ -39,7 +30,7 @@ source ~/.zshrc
 claude --version
 ```
 
-## 4. Войди в аккаунт Claude
+## 3. Войди в аккаунт Claude
 
 ```sh
 claude
@@ -49,23 +40,27 @@ claude
 2. `Select login method`: выбери `1. Claude account with subscription` и нажми Enter. Нужна подписка Pro или Max.
 3. Откроется браузер: войди в Claude и нажми **Authorize**. Браузер не открылся? В Терминале нажми `c`, чтобы скопировать ссылку, и открой ее сам.
 4. Вернись в Терминал и нажимай Enter, пока не появится поле ввода.
-5. Набери `/exit` и нажми Enter — снова появится `%`.
+5. Не закрывай Claude, он нужен на следующем шаге.
 
-## 5. Поставь pm
+## 4. Поставь pm
 
-```sh
-npx headless-pm install
+Не выходя из Claude (если закрыл, запусти `claude`), вставь текст ниже. Если Claude спросит, доверяешь ли ты этой папке, выбери `Yes`.
+
+```
+Install the pm skill from https://github.com/amrekansky/headless-pm:
+download the repo and copy its skills/pm folder into ~/.claude/skills/pm.
+Replace an older copy if there is one.
 ```
 
-Если спросит `Ok to proceed? (y)`, введи `y` и нажми Enter.
+Claude может спросить разрешение запустить команды — разреши. Когда он скажет, что скил установлен, набери `/exit` и нажми Enter.
 
-## 6. Создай папку проекта
+## 5. Создай папку проекта
 
 ```sh
 mkdir -p ~/my-product && cd ~/my-product
 ```
 
-## 7. Запусти и попроси
+## 6. Запусти и попроси
 
 ```sh
 claude
@@ -81,7 +76,7 @@ pm, напиши PRD для оплаты по QR
 
 Claude может спросить разрешение создать файл — подтверди. Если pm задаст вопросы — ответь.
 
-## 8. Открой результат
+## 7. Открой результат
 
 Нажми `⌘` + `T` (новая вкладка) и введи:
 

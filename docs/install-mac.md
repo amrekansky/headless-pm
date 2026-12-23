@@ -8,16 +8,7 @@ In Terminal, type only the command and press Enter.
 
 Press `⌘ command` + `space`, type `Terminal` and press Enter.
 
-## 2. Check Node.js
-
-```sh
-node -v
-npx --version
-```
-
-If you see version numbers (Node 18 or newer), you are set. If you get `command not found`, download the LTS installer for macOS from [nodejs.org](https://nodejs.org), run it, then open a new Terminal tab (`⌘` + `T`).
-
-## 3. Install Claude Code
+## 2. Install Claude Code
 
 You need macOS 13 or newer.
 
@@ -39,7 +30,7 @@ source ~/.zshrc
 claude --version
 ```
 
-## 4. Sign in to Claude
+## 3. Sign in to Claude
 
 ```sh
 claude
@@ -49,23 +40,27 @@ claude
 2. `Select login method`: choose `1. Claude account with subscription` and press Enter. You need a Pro or Max plan.
 3. Your browser opens: sign in to Claude and click **Authorize**. Browser didn't open? Press `c` in Terminal to copy the link and open it yourself.
 4. Back in Terminal, press Enter until you see the input box.
-5. Type `/exit` and press Enter.
+5. Keep Claude open for the next step.
 
-## 5. Install pm
+## 4. Install pm
 
-```sh
-npx headless-pm install
+Still in Claude (start it with `claude` if you closed it), paste the text below. If Claude asks whether you trust this folder, choose `Yes`.
+
+```
+Install the pm skill from https://github.com/amrekansky/headless-pm:
+download the repo and copy its skills/pm folder into ~/.claude/skills/pm.
+Replace an older copy if there is one.
 ```
 
-If it asks `Ok to proceed? (y)`, type `y` and press Enter. You should see `claude ✓` in the `Detected CLIs` line.
+Claude may ask permission to run commands: allow them. When it says the skill is installed, type `/exit` and press Enter.
 
-## 6. Create a project folder
+## 5. Create a project folder
 
 ```sh
 mkdir -p ~/my-product && cd ~/my-product
 ```
 
-## 7. Start and ask
+## 6. Start and ask
 
 ```sh
 claude
@@ -81,7 +76,7 @@ pm, write a PRD for QR code payments
 
 Claude may ask permission to create a file: allow it. If pm asks questions, answer them.
 
-## 8. Open the result
+## 7. Open the result
 
 Press `⌘` + `T` (new tab) and type:
 
@@ -93,11 +88,7 @@ The folder opens. To read a `.md` file: right-click → **Open With** → **Text
 
 ## Update later
 
-```sh
-npx headless-pm update
-```
-
-Your own files, learned playbooks and style are kept.
+Start `claude` and paste the same install text again. Your learned playbooks and style live in `~/.headless/pm/` and are kept.
 
 ---
 

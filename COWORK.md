@@ -89,14 +89,7 @@ You will hit the limits of Cowork when:
 - You want output saved directly into Notion or Jira without copy-paste
 - You want the `/pm` autopilot — where Claude reads your current state and runs the right workflow without you picking a command
 
-To install the terminal version:
-
-```bash
-npm install -g headless-pm
-npx headless-pm install
-```
-
-Requires Node.js and a terminal. Node check: `node --version` — if you see a version number, you are ready.
+To install the terminal version, follow the step-by-step guide for [Mac](docs/install-mac.md) or [Windows](docs/install-windows.md). Claude installs `pm` for you straight from GitHub; no Node.js or npm needed.
 
 For the `/pm` autopilot: [headlesspm.com](https://headlesspm.com)
 
