@@ -1,7 +1,7 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
   "name": "headless-pm",
-  "version": "0.16.0",
+  "version": "0.16.1",
   "description": "A product manager in your chat: ask for a roadmap, PRD, sprint, interview guide or anything else a PM does. 110+ playbooks for product and project management in one skill; learns new ones and adapts to you.",
   "owner": {
     "name": "Arman Rekanski",
@@ -11,7 +11,7 @@
     {
       "name": "headless-pm",
       "description": "One skill, pm: chat with it and ask for any PM work — roadmaps, PRDs, user stories, sprint plans, Jira/Linear CSV, interview guides, UAT plans, OKRs, launch plans, status updates, project charters, WBS, budgets, risk registers and project dashboards.",
-      "version": "0.16.0",
+      "version": "0.16.1",
       "source": "./",
       "category": "productivity",
       "keywords": [

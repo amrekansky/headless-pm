@@ -1,6 +1,6 @@
 {
   "name": "headless-pm",
-  "version": "0.16.0",
+  "version": "0.16.1",
   "description": "A product manager in your chat: ask for a roadmap, PRD, sprint, interview guide or anything else a PM does. 110+ playbooks for product and project management in one skill; learns new ones and adapts to you.",
   "author": {
     "name": "Arman Rekanski",
