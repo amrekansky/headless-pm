@@ -23,6 +23,12 @@ The full list of playbooks, one line each, is in [`skills/pm/INDEX.md`](../skill
 - `pm, write user stories with acceptance criteria`
 
 **Projects**
+- `pm, should we run this as waterfall, agile or a hybrid?`
+- `pm, write a project charter for the new branch opening`
+- `pm, scope statement: what is in and out`
+- `pm, break the project into a WBS`
+- `pm, project budget with reserves from the WBS`
+- `pm, build a risk register`
 - `pm, build a dashboard from this project plan`
 - `pm, sync the plan with what we agreed today`
 
