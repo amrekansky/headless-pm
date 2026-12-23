@@ -29,6 +29,13 @@ The full list of playbooks, one line each, is in [`skills/pm/INDEX.md`](../skill
 - `pm, break the project into a WBS`
 - `pm, project budget with reserves from the WBS`
 - `pm, build a risk register`
+- `pm, RACI and resource plan for the project`
+- `pm, communications plan with a steering committee`
+- `pm, write a SOW for the fit-out contractor`
+- `pm, are we on track against the baseline?`
+- `pm, the client wants two more features: change request`
+- `pm, log this blocker`
+- `pm, assemble the project management plan`
 - `pm, build a dashboard from this project plan`
 - `pm, sync the plan with what we agreed today`
 
