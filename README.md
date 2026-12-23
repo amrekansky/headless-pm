@@ -63,7 +63,7 @@ Claude Code can also install it as a plugin:
 
 In web and desktop chat `pm` gives the result in the chat or as a file to download. Learned playbooks are shown at the end of the answer so you can save them to project knowledge.
 
-New to the terminal? → [Getting Started](docs/getting-started.md)
+New to the terminal? Step-by-step guides: [Mac](docs/install-mac.md) · [Windows](docs/install-windows.md)
 
 ---
 
