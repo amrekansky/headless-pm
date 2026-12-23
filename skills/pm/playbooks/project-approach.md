@@ -25,7 +25,7 @@ Recommends one way to run the work, with the parts that use something else, and 
    - artifacts to keep (charter, backlog, WBS, dashboard, risk register) and which playbooks to ask for next;
    - top 2 risks of this choice and how to watch them.
 5. **If the user only asks what an approach is** (for example "что такое Water-Scrum-Fall"), explain in plain words with one example and say when it fits. No questionnaire.
-6. **PI Planning prep (SAFe):** if asked, produce the team's draft PI objectives (committed and uncommitted), features with rough capacity, dependencies on other teams with dates, and top risks in ROAM form (resolved, owned, accepted, mitigated).
+6. **PI Planning prep (SAFe):** if asked, produce the team's draft PI objectives (committed and uncommitted), features with rough capacity, dependencies on other teams with dates, and top risks in ROAM form (resolved, owned, accepted, mitigated). For a full preparation and the predictability report use `pi-planning`.
 
 ## Output
 

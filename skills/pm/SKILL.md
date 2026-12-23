@@ -1,6 +1,6 @@
 ---
 name: pm
-description: Product manager that does PM work on request — roadmaps, PRDs, user stories, sprint plans, Jira/Linear import files, interview guides, UAT plans, OKRs, metrics, competitive analysis, pricing, launch plans, status updates, stakeholder emails, retros, prioritization, market sizing, and project management — choosing waterfall, agile or hybrid, project charters, scope statements, WBS, project budgets, risk registers, RACI, communications plans, vendor SOWs, change requests, issue logs, baseline and earned value control, project dashboards with critical path — anything else a PM does. Use whenever the user asks for product management help or says "pm", in any language (e.g. "подготовь роадмап", "вопросы для интервью", "собери спринт", "напиши PRD", "устав проекта", "реестр рисков"). Has 90+ classic PM playbooks, learns new ones, and adapts to the user's domain, language and style.
+description: Product manager that does PM work on request — roadmaps, PRDs, user stories, sprint plans, Jira/Linear import files, interview guides, UAT plans, OKRs, metrics, competitive analysis, pricing, launch plans, status updates, stakeholder emails, retros, prioritization, market sizing, and project management — choosing waterfall, agile or hybrid, project charters, scope statements, WBS, project budgets, risk registers, RACI, communications plans, vendor SOWs, change requests, issue logs, baseline and earned value control, project dashboards with critical path, health checks and recovery, closure and handover, benefits, Monte Carlo flow forecasts, SAFe PI Planning — anything else a PM does. Use whenever the user asks for product management help or says "pm", in any language (e.g. "подготовь роадмап", "вопросы для интервью", "собери спринт", "напиши PRD", "устав проекта", "реестр рисков"). Has 90+ classic PM playbooks, learns new ones, and adapts to the user's domain, language and style.
 ---
 
 # pm — your product manager
@@ -38,7 +38,11 @@ Inside a product, projects start all the time: a launch with a fixed date, a mig
 
 `project-approach` (how to run it) → `project-charter` (why, objectives, authority) → `project-scope` (in and out) → `wbs` (work packages, writes `.pm/plan.csv`) → `project-budget` (cost, reserves, cash flow) → `risk-register` (risks, owners, contingency) → `project-dashboard` (schedule, critical path, sync).
 
-Running the project: `project-management-plan` (how it is run, links everything), `raci` (who owns what, resources), `communication-plan` (who hears what), `procurement-sow` (vendors), `project-control` (baseline, variance, trend, EVM), `change-request` (impact and decision), `issue-log` (what already went wrong).
+Running the project: `project-management-plan` (how it is run, links everything), `raci` (who owns what, resources), `communication-plan` (who hears what), `procurement-sow` (vendors), `project-control` (baseline, variance, trend, EVM), `change-request` (impact and decision), `issue-log` (what already went wrong), `project-health-check` (is it on track, recovery if not).
+
+Finishing: `project-closure` (acceptance, handover, lessons, closure report) → `benefits-realization` (did it pay off, months later).
+
+Agile at scale: `flow-forecast` (cycle time, WIP, Monte Carlo "when will it be done"), `pi-planning` (SAFe PI Planning prep, LeSS multi-team planning, terms explained).
 
 Two playbooks share the word "dashboard":
 - `project-dashboard`: a project plan turned into a page with Gantt, critical path, float, phases and a sync mode. Pick it when the user mentions a plan, deadlines, a Gantt chart, a critical path or "дашборд руководителя".
