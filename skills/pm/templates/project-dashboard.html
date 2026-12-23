@@ -55,6 +55,7 @@ body{padding:3vh 3vw;display:flex;flex-direction:column;gap:1.6vh;min-height:100
 .gr .fl{font:600 11.5px var(--mono);text-align:right}
 .today{position:absolute;top:0;bottom:0;width:2px;background:var(--amber);box-shadow:0 0 8px var(--amber);z-index:2}
 .gr:first-child .today::after{content:attr(data-t);position:absolute;top:-16px;left:-20px;font:10px var(--mono);color:var(--amber)}
+.gt i.bl{top:auto;bottom:-3px;height:3px;background:#8a97a8;border-radius:2px}
 .gt i.tail{background:repeating-linear-gradient(45deg,#ff6b6b88 0 4px,transparent 4px 8px);border:1px dashed #ff6b6b}
 .ghead{display:grid;grid-template-columns:15vw 1fr 6vw;gap:.6vw;font:10.5px var(--mono);color:var(--mute);margin-bottom:4px}
 .ghead div:nth-child(2){display:flex;justify-content:space-between}
@@ -118,7 +119,7 @@ body{padding:2.4vh 2.4vw}
   "tasks": [
     { "id": 1,  "name": "Lease agreement",        "owner": "Alex",  "start": "2027-02-01", "end": "2027-02-10", "deps": [],                              "status": "done", "phase": 0 },
     { "id": 2,  "name": "Budget approved",        "owner": "Sam",   "start": "2027-02-05", "end": "2027-02-20", "deps": [],                              "status": "done", "phase": 0 },
-    { "id": 3,  "name": "Renovation design",      "owner": "Dana",  "start": "2027-02-15", "end": "2027-03-05", "deps": [[1, "FS"]],                     "status": "work", "phase": 1 },
+    { "id": 3,  "name": "Renovation design",      "owner": "Dana",  "start": "2027-02-15", "end": "2027-03-05", "deps": [[1, "FS"]],                     "status": "work", "phase": 1, "baseline_start": "2027-02-15", "baseline_end": "2027-02-28" },
     { "id": 4,  "name": "Renovation contractor",  "owner": "Sam",   "start": "2027-02-20", "end": "2027-03-08", "deps": [[2, "FS"]],                     "status": "work", "phase": 1 },
     { "id": 5,  "name": "Renovation works",       "owner": "Sam",   "start": "2027-03-09", "end": "2027-04-05", "deps": [[3, "FS"], [4, "FS"]],          "status": "todo", "phase": 1 },
     { "id": 6,  "name": "Order furniture",        "owner": "Dana",  "start": "2027-03-01", "end": "2027-03-20", "deps": [[3, "SS"]],                     "status": "work", "phase": 2 },
@@ -156,7 +157,7 @@ body{padding:2.4vh 2.4vw}
     <button data-v="bn" data-l="tBottle"></button>
     <button data-v="q" data-l="tQuest"></button>
     <button class="sync" data-v="sync" data-l="tSync"></button>
-    <div class="legend"><span><i style="background:var(--red)"></i><x data-l="lgLate"></x></span><span><i style="background:var(--blue)"></i><x data-l="lgWork"></x></span><span><i style="background:#3a4552"></i><x data-l="lgTodo"></x></span><span><i style="background:#3ddc8455"></i><x data-l="lgDone"></x></span><span><i style="box-shadow:0 0 0 2px var(--pink)"></i><x data-l="lgCrit"></x></span></div>
+    <div class="legend"><span><i style="background:var(--red)"></i><x data-l="lgLate"></x></span><span><i style="background:var(--blue)"></i><x data-l="lgWork"></x></span><span><i style="background:#3a4552"></i><x data-l="lgTodo"></x></span><span><i style="background:#3ddc8455"></i><x data-l="lgDone"></x></span><span><i style="box-shadow:0 0 0 2px var(--pink)"></i><x data-l="lgCrit"></x></span><span id="lgB"><i style="background:#8a97a8;height:3px"></i><x data-l="lgBase"></x></span></div>
   </div>
   <div class="view on" data-view="gantt"><div class="ghead"><div data-l="gTask"></div><div id="gscale"></div><div style="text-align:right" data-l="gFloat"></div></div><div class="gantt" id="gantt"></div></div>
   <div class="view" data-view="ppl"><div class="ppl" id="ppl"></div></div>
@@ -174,18 +175,18 @@ body{padding:2.4vh 2.4vw}
 const DATA=JSON.parse(document.getElementById('data').textContent);
 const L={
  en:{kPhase:'CURRENT PHASE',kLate:'OVERDUE',kFloat:'CRITICAL PATH FLOAT',kMsSub:'main project milestone',phases:'PHASES AND DATES',
-  tGantt:'Gantt',tPeople:'People',tBottle:'Bottlenecks',tQuest:'Decisions needed',tSync:'⚡ Sync mode',lgLate:'overdue',lgWork:'in progress',lgTodo:'not started',lgDone:'done',lgCrit:'critical path',
+  tGantt:'Gantt',tPeople:'People',tBottle:'Bottlenecks',tQuest:'Decisions needed',tSync:'⚡ Sync mode',lgLate:'overdue',lgWork:'in progress',lgTodo:'not started',lgDone:'done',lgCrit:'critical path',lgBase:'baseline',
   gTask:'task · link',gFloat:'float',copy:'Copy for chat',copied:'✓ copied',reset:'Reset',rMethods:'METHODS',rFrames:'FRAMEWORKS',rPrinc:'PRINCIPLES',
-  until:'until',plan:'plan',updated:'updated',exit:'exit: ',critOf:'on the critical path: ',days:'d',threat:'milestone already at risk',canSlip:'can slip before the milestone moves',
+  until:'until',plan:'plan',updated:'updated',exit:'exit: ',critOf:'on the critical path: ',days:'d',vsBase:'Δ',threat:'milestone already at risk',canSlip:'can slip before the milestone moves',
   forecast:'forecast',outside:'outside window',now:'NOW',open:'open',done:'done',critTag:' · critical',due:'due',holds:(n,t)=>`«${t}» blocks ${n} task${n===1?'':'s'}`,
   holdsNote:(w,l)=>`owner ${w}; if it slips, these move: ${l}`,overload:(w,n)=>`Overload: ${w}, open tasks: ${n}`,overNote:n=>`${n} of them on the critical path; hand some over`,
   lateCrit:t=>`«${t}» is overdue on the critical path`,lateNote:n=>`${n} days late, eats the float of the whole project`,noBn:'No bottlenecks found.',
   decided:'✓ decided',sLate:'overdue',sCrit:'critical',sSoon:'≤ 7 days',sQ:'decision',q:'Question: ',protoHint:'Click items on the left during the meeting: the minutes build here.',
   today:'today',sync:'Sync',floatL:'Critical path float',newDate:' → new date and who helps',ok:' → ok',cycle:'Dependency loop: ',noCycle:'',months:['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec']},
  ru:{kPhase:'ТЕКУЩИЙ ЭТАП',kLate:'ПРОСРОЧЕНО',kFloat:'РЕЗЕРВ КРИТ. ПУТИ',kMsSub:'главная веха проекта',phases:'ЭТАПЫ И СРОКИ',
-  tGantt:'Гант',tPeople:'По людям',tBottle:'Узкие места',tQuest:'Вопросы к руководителю',tSync:'⚡ Режим синка',lgLate:'просрочено',lgWork:'в работе',lgTodo:'не начато',lgDone:'сделано',lgCrit:'критический путь',
+  tGantt:'Гант',tPeople:'По людям',tBottle:'Узкие места',tQuest:'Вопросы к руководителю',tSync:'⚡ Режим синка',lgLate:'просрочено',lgWork:'в работе',lgTodo:'не начато',lgDone:'сделано',lgCrit:'критический путь',lgBase:'базовый план',
   gTask:'задача · связь',gFloat:'резерв',copy:'Скопировать в чат',copied:'✓ скопировано',reset:'Заново',rMethods:'МЕТОДЫ',rFrames:'ФРЕЙМВОРКИ',rPrinc:'ПРИНЦИПЫ',
-  until:'до',plan:'план',updated:'обновлено',exit:'выход: ',critOf:'из них на критическом пути: ',days:'дн',threat:'веха уже под угрозой',canSlip:'можно опоздать до сдвига вехи',
+  until:'до',plan:'план',updated:'обновлено',exit:'выход: ',critOf:'из них на критическом пути: ',days:'дн',vsBase:'Δ',threat:'веха уже под угрозой',canSlip:'можно опоздать до сдвига вехи',
   forecast:'прогноз',outside:'за окном',now:'СЕЙЧАС',open:'открыто',done:'сделано',critTag:' · крит. путь',due:'до',
   holds:(n,t)=>`«${t}» держит ${n} ${n%10===1&&n%100!==11?'задачу':[2,3,4].includes(n%10)&&![12,13,14].includes(n%100)?'задачи':'задач'}`,
   holdsNote:(w,l)=>`ответственный ${w}; сорвется она — сдвинутся ${l}`,overload:(w,n)=>`Перегрузка: ${w}, открытых задач: ${n}`,overNote:n=>`на критическом пути из них ${n}; часть стоит передать`,
@@ -202,7 +203,7 @@ const fmt=d=>String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padS
 const TODAY=D(DATA.today), DEADLINE=D(DATA.milestone.date);
 const TY={'ОН':'FS','НН':'SS','ОО':'FF','FS':'FS','SS':'SS','FF':'FF'}, TYL=DATA.lang==='ru'?{FS:'ОН',SS:'НН',FF:'ОО'}:{FS:'FS',SS:'SS',FF:'FF'};
 const PH=DATA.phases;
-const T=DATA.tasks.map(x=>({id:x.id,n:x.name,who:x.owner||'—',s:D(x.start),e:D(x.end),dep:(x.deps||[]).map(([p,ty])=>[p,TY[ty]||'FS']),st:x.status||'todo',ph:x.phase??0}));
+const T=DATA.tasks.map(x=>({id:x.id,n:x.name,who:x.owner||'—',s:D(x.start),e:D(x.end),dep:(x.deps||[]).map(([p,ty])=>[p,TY[ty]||'FS']),st:x.status||'todo',ph:x.phase??0,bs:x.baseline_start?D(x.baseline_start):null,be:x.baseline_end?D(x.baseline_end):null}));
 const byId=Object.fromEntries(T.map(x=>[x.id,x]));
 $('h-name').textContent=DATA.project;
 $('h-ms').textContent=DATA.milestone.name.toLowerCase()+' '+fmt(DEADLINE)+'.'+DEADLINE.getFullYear();
@@ -263,7 +264,8 @@ const G0=new Date(minS.getFullYear(),minS.getMonth(),1), G1=new Date(maxE.getFul
 const ms=[];for(let d=new Date(G0);d<=G1;d=new Date(d.getFullYear(),d.getMonth()+1,1))ms.push(t.months[d.getMonth()]);
 $('gscale').innerHTML=ms.map(m=>`<span>${m}</span>`).join('');
 const cls=x=>x.st==='done'?'done':x.late?'late':x.st==='work'?'work':'todo';
-$('gantt').innerHTML=T.map(x=>`<div class="gr"><div class="nm">${x.n}<em>${x.dep.map(([p,ty])=>TYL[ty]+'←'+p).join(' ')}</em></div><div class="gt"><i class="${cls(x)} ${x.crit?'crit':''}" style="left:${pos(x.s)}%;width:${Math.max(1.2,pos(new Date(+x.e+DAY))-pos(x.s))}%"></i>${x.fe>x.e?`<i class="tail" style="left:${pos(new Date(+x.e+DAY))}%;width:${pos(new Date(+x.fe+DAY))-pos(new Date(+x.e+DAY))}%"></i>`:''}<div class="today" data-t="${t.today}" style="left:${pos(TODAY)}%"></div></div><div class="fl ${x.st==='done'?'':x.fl<0?'r':x.crit?'am':'g'}">${x.st==='done'?'✓':(x.fl>0?'+':'')+x.fl+' '+t.days}</div></div>`).join('');
+if(!T.some(x=>x.be))$('lgB').remove();
+$('gantt').innerHTML=T.map(x=>`<div class="gr"><div class="nm">${x.n}<em>${x.dep.map(([p,ty])=>TYL[ty]+'←'+p).join(' ')}${x.be&&dd(x.be,x.fe)?` · ${t.vsBase}${dd(x.be,x.fe)>0?'+':''}${dd(x.be,x.fe)} ${t.days}`:''}</em></div><div class="gt">${x.be?`<i class="bl" style="left:${pos(x.bs||x.s)}%;width:${Math.max(1.2,pos(new Date(+x.be+DAY))-pos(x.bs||x.s))}%"></i>`:''}<i class="${cls(x)} ${x.crit?'crit':''}" style="left:${pos(x.s)}%;width:${Math.max(1.2,pos(new Date(+x.e+DAY))-pos(x.s))}%"></i>${x.fe>x.e?`<i class="tail" style="left:${pos(new Date(+x.e+DAY))}%;width:${pos(new Date(+x.fe+DAY))-pos(new Date(+x.e+DAY))}%"></i>`:''}<div class="today" data-t="${t.today}" style="left:${pos(TODAY)}%"></div></div><div class="fl ${x.st==='done'?'':x.fl<0?'r':x.crit?'am':'g'}">${x.st==='done'?'✓':(x.fl>0?'+':'')+x.fl+' '+t.days}</div></div>`).join('');
 
 // people
 const P={};T.forEach(x=>{(P[x.who]??=[]).push(x)});
