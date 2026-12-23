@@ -58,7 +58,7 @@ npx headless-pm install
 ### Claude в браузере и десктопе (без терминала)
 
 1. Скачай `headless-pm.zip` в [Releases](https://github.com/amrekansky/headless-pm/releases).
-2. В Claude открой **Plugins → Add** и загрузи файл.
+2. В Claude открой **Settings → Capabilities → Skills → Upload skill** и загрузи файл.
 3. В новом чате напиши: `pm, сделай роадмап для ...`
 
 В браузере и десктопе `pm` отдает результат прямо в чат или файлом для скачивания. Новые инструкции показывает в конце ответа, чтобы ты мог сохранить их в знания проекта.

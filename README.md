@@ -58,12 +58,14 @@ Claude Code can also install it as a plugin:
 ### Claude web and desktop (no terminal)
 
 1. Download `headless-pm.zip` from [Releases](https://github.com/amrekansky/headless-pm/releases).
-2. In Claude open **Plugins → Add** and upload the file.
+2. In Claude open **Settings → Capabilities → Skills → Upload skill** and upload the file.
 3. In a new chat write: `pm, write a roadmap for ...`
 
 In web and desktop chat `pm` gives the result in the chat or as a file to download. Learned playbooks are shown at the end of the answer so you can save them to project knowledge.
 
 New to the terminal? Step-by-step guides: [Mac](docs/install-mac.md) · [Windows](docs/install-windows.md)
+
+What to ask → [examples by area](docs/skills-reference.md)
 
 ---
 
