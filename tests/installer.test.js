@@ -917,3 +917,18 @@ test('repeated installs leave Codex settings byte-identical when other tables fo
     assert.ok(b.includes('[projects."/x"]'))
   })
 })
+
+test('status line runs a local script and replaces the old npx command', async () => {
+  const { installStatusline } = await import('../lib/installer.js')
+  await withHome(async home => {
+    await mkdir(join(home, '.claude'), { recursive: true })
+    const settingsPath = join(home, '.claude', 'settings.json')
+    await writeFile(settingsPath, JSON.stringify({ statusLine: { type: 'command', command: 'npx headless-pm statusline' } }))
+    const origLog = console.log; console.log = () => {}
+    try { await installStatusline(['claude']) } finally { console.log = origLog }
+    const settings = JSON.parse(await readFile(settingsPath, 'utf8'))
+    assert.ok(settings.statusLine.command.includes('pm-statusline.js'), settings.statusLine.command)
+    assert.ok(!settings.statusLine.command.includes('npx'))
+    await access(join(home, '.headless', 'pm-statusline.js'))
+  })
+})
