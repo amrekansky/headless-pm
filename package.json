@@ -1,6 +1,6 @@
 {
   "name": "headless-pm",
-  "version": "0.15.0",
+  "version": "0.16.0",
   "description": "A product manager in your chat (Claude, Codex, Antigravity): ask for a roadmap, PRD, sprint, interview guide or any PM work. 90+ classic PM playbooks in one skill; learns new ones and adapts to you. Free.",
   "main": "lib/installer.js",
   "bin": {
