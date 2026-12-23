@@ -38,6 +38,11 @@ The full list of playbooks, one line each, is in [`skills/pm/INDEX.md`](../skill
 - `pm, assemble the project management plan`
 - `pm, build a dashboard from this project plan`
 - `pm, sync the plan with what we agreed today`
+- `pm, the project is on fire: health check and recovery plan`
+- `pm, close the project: acceptance, handover, lessons learned`
+- `pm, benefits register for the CRM rollout`
+- `pm, when will these 40 tickets be done? here is the Jira export`
+- `pm, help me prepare for PI Planning`
 
 **Metrics and growth**
 - `pm, pick a North Star metric for our app`
