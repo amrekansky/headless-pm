@@ -1,7 +1,7 @@
 {
   "name": "headless-pm",
   "version": "0.16.0",
-  "description": "A product manager in your chat: ask for a roadmap, PRD, sprint, interview guide or anything else a PM does. 90+ classic PM playbooks in one skill; learns new ones and adapts to you.",
+  "description": "A product manager in your chat: ask for a roadmap, PRD, sprint, interview guide or anything else a PM does. 110+ playbooks for product and project management in one skill; learns new ones and adapts to you.",
   "author": {
     "name": "Arman Rekanski",
     "url": "https://headlesspm.com"
@@ -9,5 +9,5 @@
   "homepage": "https://headlesspm.com",
   "repository": "https://github.com/amrekansky/headless-pm",
   "license": "FSL-1.1-MIT",
-  "keywords": ["product-management", "pm", "roadmap", "prd", "sprint", "discovery"]
+  "keywords": ["product-management", "project-management", "pm", "roadmap", "prd", "sprint", "discovery"]
 }
