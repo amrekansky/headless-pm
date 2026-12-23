@@ -31,6 +31,7 @@ Turns a project plan into one HTML file that opens in a browser, works offline a
    - `today` is today's date unless the user asks for another.
    - `questions` are open items waiting for the manager. Take them from a decisions or questions column, `.pm/decisions.md` or `.pm/open-questions.md`. Mark `critical: true` when they block the critical path.
    - Set `lang` to the user's language: `ru` or `en`.
+   - If a baseline exists (`.pm/baseline.csv`, see `project-control`), add `baseline_start` and `baseline_end` to each task: the page shows a thin baseline bar and the slip in days (Δ).
 4. **Fill the template.** Copy `templates/project-dashboard.html` to `.pm/artifacts/project-dashboard.html`. Replace only the contents of `<script type="application/json" id="data">`. Keep it valid JSON. Do not touch CSS or JS.
 5. **Check before handing over.**
    - Every predecessor id exists.
